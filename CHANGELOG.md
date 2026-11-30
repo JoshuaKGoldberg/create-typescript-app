@@ -1,5 +1,56 @@
 # Changelog
 
+## [2.87.24](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.23...2.87.24) (2026-11-25)
+
+### Bug Fixes
+
+- resolve bins of packages that don't export them ([#2828](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2828)) ([3f8a800](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/3f8a800033728cad46c3d9fa05db3a9c94e78617)), closes [#2827](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2827)
+
+## [2.87.23](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.22...2.87.23) (2026-11-25)
+
+### Bug Fixes
+
+- keep reusable workflows in transition mode ([#2832](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2832)) ([bbdbda9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/bbdbda98e46b2f870caec7176ea0a420397ec483)), closes [#2831](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2831)
+
+## [2.87.22](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.21...2.87.22) (2026-11-24)
+
+### Bug Fixes
+
+- preserve package.json exports subpaths in transition mode ([#2830](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2830)) ([aa9b71c](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/aa9b71ce0ddbfdeb0c838e0e3f1d955aa847ad16)), closes [#2829](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2829)
+
+## [2.87.21](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.20...2.87.21) (2026-11-24)
+
+### Bug Fixes
+
+- run transitions on same-repository PRs in organizations ([#2826](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2826)) ([084f4f6](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/084f4f6096f0e2991cbcbd0374ee1fa7c17156d0)), closes [#2825](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2825)
+
+## [2.87.20](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.19...2.87.20) (2026-11-24)
+
+### Bug Fixes
+
+- preserve matrix jobs in CI when transitioning ([#2824](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2824)) ([1e69a29](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/1e69a29b7f727ffd718d75aa8b011901cf11b986)), closes [#2823](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2823)
+
+## [2.87.19](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.18...2.87.19) (2026-11-24)
+
+### Bug Fixes
+
+- add README.md contributors section without inferred contributors ([#2808](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2808)) ([9bc1eea](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9bc1eeae2e93dc26550e6ecd510f1ae56972f3c2)), closes [#2807](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2807)
+- create working bins for ./ and root-level bin paths ([#2814](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2814)) ([41e46a1](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/41e46a1e5d8945caabf5759333e6878d63617945)), closes [#2813](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2813)
+- move package.json browser from lib/ to dist/ when transitioning ([#2812](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2812)) ([64059e6](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/64059e6e07fd8573ae69479d4120c1e7dbaa92d0)), closes [#2811](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2811)
+- only export new ESLint plugins as default ([#2818](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2818)) ([9ffdd39](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9ffdd39547d836b3ea8bd59c88e9b6061c587591)), closes [#2817](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2817)
+- pass only plain words to cspell-populate-words ([#2806](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2806)) ([4dab0fc](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4dab0fc9e8b232ff7cf1818332465b48c4cb4203)), closes [#2805](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2805)
+- pass pnpm lint in new ESLint plugins ([#2816](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2816)) ([2a3ecd7](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2a3ecd76071e19758f3a9afe5d6a49768226b6d8)), closes [#2815](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2815), references [#2713](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2713)
+- pass tsc in new CommonJS ESLint plugins ([#2822](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2822)) ([45a0162](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/45a016213f2e6361045d42c8a0a84c1c67d6107b)), closes [#2821](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2821)
+- preserve production dependency ranges when transitioning ([#2810](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2810)) ([67288b4](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/67288b4364560bc00060f27f08b2327ae56accfe)), closes [#2809](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2809)
+- type the recommended config's severities in new ESLint plugins ([#2820](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2820)) ([e724129](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e72412936131bb43b2a8a2a2d6ccbbf1d984fc59)), closes [#2819](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2819)
+
+## [2.87.18](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.17...2.87.18) (2026-11-24)
+
+### Bug Fixes
+
+- find object bins by lowercase package name ([#2802](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2802)) ([e8fb1d6](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e8fb1d657c985f79204cad25c5ec5ab1ccecaf5a)), closes [#2801](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2801)
+- remove dead docs/rules ignore from ESLint plugins ([#2800](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2800)) ([a2c2335](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a2c233511fa95a97029a5e695e992f37dc50e8ea)), closes [#2799](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2799)
+
 ## [2.87.17](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.16...2.87.17) (2026-11-23)
 
 ### Bug Fixes

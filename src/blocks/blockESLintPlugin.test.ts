@@ -55,7 +55,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -64,7 +64,6 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
@@ -251,7 +250,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,mjs,ts}",
@@ -260,7 +259,6 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.mjs",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
@@ -381,6 +379,22 @@ describe(blockESLintPlugin, () => {
 		`);
 	});
 
+	test("setup mode with commonjs type", () => {
+		const creation = testBlock(blockESLintPlugin, {
+			mode: "setup",
+			options: {
+				...optionsBase,
+				type: "commonjs",
+			},
+		});
+
+		expect(creation.files?.src).toMatchObject({
+			"index.ts": expect.stringContaining(
+				"// @ts-expect-error -- tsdown builds to ES modules, which have import.meta\nconst require = Module.createRequire(import.meta.url);",
+			) as string,
+		});
+	});
+
 	test("setup mode", () => {
 		const creation = testBlock(blockESLintPlugin, {
 			mode: "setup",
@@ -432,7 +446,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -441,7 +455,6 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
@@ -560,7 +573,7 @@ describe(blockESLintPlugin, () => {
 				// \`import\`ing here would bypass the TSConfig's \`"rootDir": "src"\`
 				require("../package.json") as typeof import("../package.json");
 
-			export const plugin = {
+			const plugin = {
 				configs: {
 					get recommended() {
 						return recommended;
@@ -575,7 +588,7 @@ describe(blockESLintPlugin, () => {
 					"test-repository": plugin,
 				},
 				rules: Object.fromEntries(
-					Object.keys(rules).map((rule) => [\`test-repository/\${rule}\`, "error"]),
+					Object.keys(rules).map((rule) => [\`test-repository/\${rule}\`, "error" as const]),
 				),
 			};
 
@@ -609,7 +622,7 @@ describe(blockESLintPlugin, () => {
 			",
 			        "enums.ts": "import { createRule } from "../utils.ts";
 
-			export const rule = createRule({
+			export const rule = createRule<[], "enum">({
 				create(context) {
 					return {
 						TSEnumDeclaration(node) {
@@ -620,7 +633,6 @@ describe(blockESLintPlugin, () => {
 						},
 					};
 				},
-				defaultOptions: [],
 				meta: {
 					docs: {
 						description: "Avoid using TypeScript's enums.",
@@ -746,7 +758,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -755,7 +767,6 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {

@@ -2,6 +2,7 @@ import { IntakeDirectory } from "bingo-fs";
 import removeUndefinedObjects from "remove-undefined-objects";
 import sortKeys from "sort-keys";
 import { z } from "zod";
+import { PackageJson } from "zod-package-json";
 
 import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
@@ -111,7 +112,8 @@ export const blockTSDown = base.createBlock({
 		};
 	},
 	produce({ options, props }) {
-		const { entry, exports, main, properties, runInCI } = props;
+		const { browser, entry, exports, main, properties, runInCI, subpaths } =
+			props;
 
 		const configFileName =
 			options.type === "commonjs" ? "tsdown.config.mts" : "tsdown.config.ts";
@@ -165,8 +167,9 @@ pnpm build --watch
 				}),
 				blockPackageJson({
 					properties: {
+						...(browser && { browser }),
 						devDependencies: getPackageDependencies("tsdown"),
-						...(exports && { exports: { ".": exports } }),
+						...(exports && { exports: { ".": exports, ...subpaths } }),
 						files: ["dist/"],
 						...(main && { main }),
 						scripts: {
@@ -215,11 +218,13 @@ export default defineConfig(${JSON.stringify(
 		};
 	},
 	props: {
+		browser: PackageJson.shape.browser,
 		entry: zEntry.default([]),
 		exports: z.union([z.string(), zProperties]).optional(),
 		main: z.string().optional(),
 		properties: zProperties.default({}),
 		runInCI: z.array(z.string()).default([]),
+		subpaths: zProperties.optional(),
 	},
 	transition() {
 		return {

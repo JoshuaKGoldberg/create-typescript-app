@@ -68,11 +68,11 @@ pnpm build:docs
 				blockESLint({
 					extensions: [
 						{
-							extends: ['eslintPlugin.configs["flat/recommended"]'],
+							extends: ["eslintPlugin.configs.recommended"],
 							files: [getScriptFileExtension(options)],
 						},
 					],
-					ignores: [configFileName, "docs/rules/*/*.ts"],
+					ignores: [configFileName],
 					imports: [
 						{
 							source: "eslint-plugin-eslint-plugin",
@@ -178,13 +178,13 @@ export default config;
 
 import { rules } from "./rules/index.ts";
 
-const require = Module.createRequire(import.meta.url);
+${options.type === "commonjs" ? "// @ts-expect-error -- tsdown builds to ES modules, which have import.meta\n" : ""}const require = Module.createRequire(import.meta.url);
 
 const { name, version } =
 	// \`import\`ing here would bypass the TSConfig's \`"rootDir": "src"\`
 	require("../package.json") as typeof import("../package.json");
 
-export const plugin = {
+const plugin = {
 	configs: {
 		get recommended() {
 			return recommended;
@@ -199,7 +199,7 @@ const recommended = {
 		"${pluginName}": plugin,
 	},
 	rules: Object.fromEntries(
-		Object.keys(rules).map((rule) => [\`${pluginName}/\${rule}\`, "error"]),
+		Object.keys(rules).map((rule) => [\`${pluginName}/\${rule}\`, "error" as const]),
 	),
 };
 
@@ -233,7 +233,7 @@ ruleTester.run("enums", rule, {
 `,
 						"enums.ts": `import { createRule } from "../utils.ts";
 
-export const rule = createRule({
+export const rule = createRule<[], "enum">({
 	create(context) {
 		return {
 			TSEnumDeclaration(node) {
@@ -244,7 +244,6 @@ export const rule = createRule({
 			},
 		};
 	},
-	defaultOptions: [],
 	meta: {
 		docs: {
 			description: "Avoid using TypeScript's enums.",

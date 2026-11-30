@@ -26,6 +26,7 @@ export const blockKnip = base.createBlock({
 	intake({ files }) {
 		const knipJson =
 			intakeFileExportObject(files, ["knip.config.ts"]) ??
+			intakeFileAsJson(files, ["knip.jsonc"]) ??
 			intakeFileAsJson(files, ["knip.json"]);
 		if (!knipJson) {
 			return undefined;

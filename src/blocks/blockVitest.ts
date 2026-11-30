@@ -106,7 +106,9 @@ export const blockVitest = base.createBlock({
 				blockDevelopmentDocs({
 					sections: {
 						Testing: {
-							contents: `
+							contents: {
+								after: setup.documentation?.map((note) => `\n${note}\n`),
+								before: `
 [Vitest](https://vitest.dev) is used for tests.
 You can run it locally on the command-line:
 
@@ -118,8 +120,9 @@ Add the \`--coverage\` flag to compute test coverage and place reports in the \`
 
 \`\`\`shell
 pnpm run test --coverage
-\`\`\`${setup.documentation?.length ? `\n\n${setup.documentation.join("\n\n")}` : ""}
-		`,
+\`\`\`
+`,
+							},
 						},
 					},
 				}),

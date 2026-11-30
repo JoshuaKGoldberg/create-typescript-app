@@ -54,9 +54,19 @@ describe("presets", () => {
 
 	test.each([
 		["minimal", { "add-vitest": true }, true, false],
+		["minimal", { "add-console-fail-test": true }, false, false],
 		[
 			"minimal",
 			{ "add-console-fail-test": true, "add-vitest": true },
+			true,
+			true,
+		],
+		[
+			"minimal",
+			Object.fromEntries([
+				["add-vitest", true],
+				["add-console-fail-test", true],
+			]),
 			true,
 			true,
 		],

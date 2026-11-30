@@ -243,7 +243,9 @@ It will automatically post friendly comments when contributors take actions you 
 
 The separate [**Console Fail Test**](https://github.com/JoshuaKGoldberg/console-fail-test) block makes Vitest tests fail on unexpected console output.
 Common and Everything enable it by default.
-Use `--exclude-console-fail-test` to disable it, or `--add-console-fail-test` to enable it in a preset that also includes Vitest.
+Use `--exclude-console-fail-test` to disable it.
+To enable it with Minimal, pass both `--add-vitest` and `--add-console-fail-test`.
+Without Vitest, `--add-console-fail-test` has no effect.
 
 Running tests in watch mode:
 

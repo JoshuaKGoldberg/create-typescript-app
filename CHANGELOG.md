@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.87.26](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.25...2.87.26) (2026-12-01)
+
+### Bug Fixes
+
+- preserve CSpell dictionaries in transition mode ([#2836](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2836)) ([9958d05](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9958d05bd96d6e97c7a52e4a3ba8d5dd535a6e57)), closes [#2835](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2835)
+- preserve knip.jsonc settings in transition mode ([#2846](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2846)) ([c132295](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/c1322959a1ce3a716f6ee089541a3d260e21521f)), closes [#2845](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2845)
+- remove old lint-markdown workflows in transition mode ([#2844](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2844)) ([7fc8400](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/7fc84001e52271d724b1e473e68fd7c26ed1efba)), closes [#2843](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2843)
+- use the built .js extension for a default package.json exports ([#2838](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2838)) ([e1f0d90](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e1f0d90de0d36e37af1a67797e537faee5e6f8b6)), closes [#2837](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2837)
+
 ## [2.87.25](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.24...2.87.25) (2026-12-01)
 
 ### Bug Fixes

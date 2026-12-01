@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.87.25](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.24...2.87.25) (2026-12-01)
+
+### Bug Fixes
+
+- keep linting .jsx and .tsx files with typescript-eslint in transition mode ([#2834](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2834)) ([3dfad44](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/3dfad4421b84d554192985827e3fe9febdd140c8)), closes [#2833](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2833)
+- merge tsconfig.json lib values case-insensitively ([#2842](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2842)) ([a828659](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a8286591f05e60a20bc0fc89c4aa68c40ae9dce9)), closes [#2841](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2841)
+- remove old build workflow when transitioning to Next.js ([#2840](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2840)) ([14be8f3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/14be8f3024eb690e15d0aa074e3f0ba9d69b36fa)), closes [#2839](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2839)
+
 ## [2.87.24](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.23...2.87.24) (2026-11-25)
 
 ### Bug Fixes

@@ -67,6 +67,15 @@ describe(blockExports, () => {
 		`);
 	});
 
+	it("with binOnly", () => {
+		const creation = testBlock(blockExports, {
+			options: optionsBase,
+			props: { binOnly: true, runArgs: ["--version"] },
+		});
+
+		expect(creation).toEqual({});
+	});
+
 	it("with a legacy lib/ main in options.packageData", () => {
 		const creation = testBlock(blockExports, {
 			options: {
@@ -319,6 +328,32 @@ describe(blockExports, () => {
 				expect(actual).toBeUndefined();
 			},
 		);
+
+		it("returns binOnly when package.json only contains a bin and src/index.ts does not exist", () => {
+			const actual = testIntake(blockExports, {
+				files: {
+					"package.json": [
+						JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+					],
+					src: { "cli.ts": ["export {};"] },
+					"tsdown.config.ts": [`defineConfig({ entry: ["src/cli.ts"] })`],
+				},
+			});
+
+			expect(actual).toEqual({ binOnly: true });
+		});
+
+		it("returns a .js filePath when package.json only contains a bin and src/index.ts exists", () => {
+			const actual = testIntake(blockExports, {
+				files: {
+					"package.json": [JSON.stringify({ bin: "./bin/index.js" })],
+					src: { "index.ts": ["export {};"] },
+					"tsdown.config.ts": [`defineConfig({ dts: true })`],
+				},
+			});
+
+			expect(actual).toEqual({ filePath: "./dist/index.js" });
+		});
 
 		it("returns filePath from main when package.json does not contain exports", () => {
 			const actual = testIntake(blockExports, {

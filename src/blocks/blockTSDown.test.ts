@@ -388,6 +388,31 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 		});
 	});
 
+	test("with binOnly", () => {
+		const creation = testBlock(blockTSDown, {
+			options: optionsBase,
+			props: {
+				binOnly: true,
+				entry: ["src/cli.ts"],
+				properties: { platform: "node" },
+			},
+		});
+
+		expect(creation.files).toEqual({
+			"tsdown.config.ts": [
+				`import { defineConfig } from "tsdown";
+
+export default defineConfig({
+	entry: ["src/cli.ts"],
+	platform: "node",
+	unbundle: true,
+});
+`,
+				{ previously: ["tsup.config.ts"] },
+			],
+		});
+	});
+
 	test("with options.type set to commonjs", () => {
 		const creation = testBlock(blockTSDown, {
 			options: { ...optionsBase, type: "commonjs" },
@@ -911,6 +936,50 @@ export default defineConfig({ entry: ["src/index.ts"], unbundle: true });
 				});
 			},
 		);
+		it("returns binOnly when package.json only has a bin and src/index.ts does not exist", () => {
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"package.json": [
+						JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+					],
+					src: {
+						"cli.ts": ["export {};"],
+					},
+					"tsdown.config.ts": [
+						`defineConfig(${JSON.stringify({ entry: ["src/cli.ts"], platform: "node" })})`,
+					],
+				},
+			});
+
+			expect(actual).toEqual({
+				binOnly: true,
+				entry: ["src/cli.ts"],
+				properties: { platform: "node" },
+			});
+		});
+
+		it("does not return binOnly when package.json only has a bin and src/index.ts exists", () => {
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"package.json": [
+						JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+					],
+					src: {
+						"cli.ts": ["export {};"],
+						"index.ts": ["export {};"],
+					},
+					"tsdown.config.ts": [
+						`defineConfig(${JSON.stringify({ entry: ["src/cli.ts"] })})`,
+					],
+				},
+			});
+
+			expect(actual).toEqual({
+				entry: ["src/cli.ts"],
+				properties: { fixedExtension: false },
+			});
+		});
+
 		describe("fixedExtension", () => {
 			const config = `defineConfig(${JSON.stringify({ entry: ["src/index.ts"] })})`;
 
@@ -923,6 +992,54 @@ export default defineConfig({ entry: ["src/index.ts"], unbundle: true });
 				});
 
 				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is pinned to false when the config omits it and package.json only has a built .js bin", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "./dist/cli.js" })],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is pinned to false when the config omits it and package.json only has a bin outside the build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "./bin/index.mjs" })],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is left alone when package.json only has a built .mjs bin", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [
+							JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+						],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toBeUndefined();
+			});
+
+			it("is left alone when package.json only has a .mjs bin in the config's build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "build/cli.mjs" })],
+						"tsdown.config.ts": [
+							`defineConfig(${JSON.stringify({ outDir: "./build/" })})`,
+						],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ outDir: "./build/" });
 			});
 
 			it("is pinned to false when the config omits it and package.json main is a .js file", () => {

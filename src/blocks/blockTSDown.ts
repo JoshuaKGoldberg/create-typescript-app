@@ -19,6 +19,7 @@ import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
 import { blockVitest } from "./blockVitest.ts";
 import { withPreviously } from "./files/withPreviously.ts";
+import { intakeBinOnly } from "./intake/intakeBinOnly.ts";
 import { intakeFileTSDown } from "./intake/intakeFileTSDown.ts";
 import { intakeReferencedEntries } from "./intake/intakeReferencedEntries.ts";
 import { CommandPhase } from "./phases.ts";
@@ -50,6 +51,7 @@ export const blockTSDown = base.createBlock({
 		const entries = zEntry.safeParse(rawEntry).data;
 
 		return {
+			...(intakeBinOnly(files) && { binOnly: true }),
 			entry:
 				entries &&
 				Array.from(
@@ -84,8 +86,16 @@ export const blockTSDown = base.createBlock({
 		};
 	},
 	produce({ options, props }) {
-		const { browser, entry, exports, main, properties, runInCI, subpaths } =
-			props;
+		const {
+			binOnly,
+			browser,
+			entry,
+			exports,
+			main,
+			properties,
+			runInCI,
+			subpaths,
+		} = props;
 
 		const configFileName =
 			options.type === "commonjs" ? "tsdown.config.mts" : "tsdown.config.ts";
@@ -167,7 +177,9 @@ pnpm build --watch
 export default defineConfig(${JSON.stringify(
 							sortKeys({
 								// unbundle still only builds modules reachable from entries
-								entry: Array.from(new Set(["src/index.ts", ...entry])),
+								entry: binOnly
+									? entry
+									: Array.from(new Set(["src/index.ts", ...entry])),
 								...(options.bundle ? {} : { unbundle: true }),
 								...properties,
 							}),
@@ -190,6 +202,7 @@ export default defineConfig(${JSON.stringify(
 		};
 	},
 	props: {
+		binOnly: z.boolean().optional(),
 		browser: PackageJson.shape.browser,
 		entry: zEntry.default([]),
 		exports: z.union([z.string(), zProperties]).optional(),

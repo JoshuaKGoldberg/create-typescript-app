@@ -332,6 +332,8 @@ function printExtension(extension: Extension) {
 		"{",
 		extension.extends && `extends: [${extension.extends.join(", ")}],`,
 		`files: [${extension.files.map((glob) => JSON.stringify(glob)).join(", ")}],`,
+		extension.ignores?.length &&
+			`ignores: [${extension.ignores.map((glob) => JSON.stringify(glob)).join(", ")}],`,
 		extension.languageOptions &&
 			`languageOptions: ${JSON.stringify(extension.languageOptions).replace('"import.meta.dirname"', "import.meta.dirname")},`,
 		extension.linterOptions &&

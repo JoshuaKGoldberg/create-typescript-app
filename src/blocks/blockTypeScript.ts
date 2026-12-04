@@ -10,6 +10,7 @@ import { isPlainObject } from "../utils/isPlainObject.ts";
 import { zActionStep } from "./actions/steps.ts";
 import { getPrimaryBin } from "./bin/getPrimaryBin.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
+import { blockESLint } from "./blockESLint.ts";
 import { blockExampleFiles } from "./blockExampleFiles.ts";
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
 import { blockKnip } from "./blockKnip.ts";
@@ -74,6 +75,7 @@ pnpm tsc --watch
 						},
 					},
 				}),
+				...(include.length ? [blockESLint({ tsconfigInclude: include })] : []),
 				blockExampleFiles({
 					files: {
 						"greet.ts": `import { GreetOptions } from "./types.ts";

@@ -1944,6 +1944,67 @@ describe(blockESLint, () => {
 		);
 	});
 
+	test.each([["dist/cli.mjs"], [{ cli: "./dist/cli.mjs" }]])(
+		"with options.bin %j under an ignored directory",
+		(bin) => {
+			const creation = testBlock(blockESLint, {
+				options: { ...optionsBase, bin },
+			});
+
+			const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+			expect(contents).toContain('allowDefaultProject: ["*.config.*s"]');
+		},
+	);
+
+	test("with options.bin under an ignored directory and a tsconfigInclude covering config files", () => {
+		const creation = testBlock(blockESLint, {
+			options: { ...optionsBase, bin: "dist/cli.mjs" },
+			props: { tsconfigInclude: ["*.config.ts", "scripts"] },
+		});
+
+		const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+		expect(contents).toContain("parserOptions: { projectService: true }");
+		expect(contents).not.toContain("allowDefaultProject");
+	});
+
+	test("with options.bin and a tsconfigInclude covering config files", () => {
+		const creation = testBlock(blockESLint, {
+			options: { ...optionsBase, bin: "bin/index.js" },
+			props: { tsconfigInclude: ["*.config.ts"] },
+		});
+
+		const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+		expect(contents).toContain('allowDefaultProject: ["bin/index.js"]');
+	});
+
+	test.each([[["scripts"]], [["*.config.js"]], [["src/*.config.ts"]]])(
+		"with a tsconfigInclude of %j not covering config files",
+		(tsconfigInclude) => {
+			const creation = testBlock(blockESLint, {
+				options: optionsBase,
+				props: { tsconfigInclude },
+			});
+
+			const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+			expect(contents).toContain('allowDefaultProject: ["*.config.*s"]');
+		},
+	);
+
+	test("with options.type set to commonjs and a tsconfigInclude covering .mts config files", () => {
+		const creation = testBlock(blockESLint, {
+			options: { ...optionsBase, type: "commonjs" },
+			props: { tsconfigInclude: ["*.config.mts"] },
+		});
+
+		const [contents] = creation.files?.["eslint.config.mts"] as [string];
+
+		expect(contents).toContain("parserOptions: { projectService: true }");
+	});
+
 	test("with options.type set to commonjs", () => {
 		const creation = testBlock(blockESLint, {
 			options: {

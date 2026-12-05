@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.88.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.26...2.88.0) (2026-12-05)
+
+### Features
+
+- allow ignores in blockESLint extensions ([#2870](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2870)) ([ff6c6af](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/ff6c6aff94c535bf5f84eb10470371b1295d2ae1)), closes [#2867](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2867)
+
+### Bug Fixes
+
+- keep ### subsections in README usage intake ([#2869](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2869)) ([262434a](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/262434a8bcf3be9a8b2ea6c9bcc8c29715e4ca70)), closes [#2863](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2863)
+
 ## [2.87.26](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.25...2.87.26) (2026-12-01)
 
 ### Bug Fixes

@@ -40,6 +40,7 @@ describe(mergeAllExtensions, () => {
 			    "files": [
 			      "**/*.a",
 			    ],
+			    "ignores": undefined,
 			    "languageOptions": {
 			      "languageOption": true,
 			    },
@@ -99,6 +100,7 @@ describe(mergeAllExtensions, () => {
 			    "files": [
 			      "**/*.a",
 			    ],
+			    "ignores": undefined,
 			    "languageOptions": {
 			      "languageOption": true,
 			    },
@@ -140,6 +142,7 @@ describe(mergeAllExtensions, () => {
 			    "files": [
 			      "**/*.js",
 			    ],
+			    "ignores": undefined,
 			    "languageOptions": undefined,
 			    "linterOptions": undefined,
 			    "plugins": undefined,
@@ -177,6 +180,7 @@ describe(mergeAllExtensions, () => {
 			    "files": [
 			      "**/*.js",
 			    ],
+			    "ignores": undefined,
 			    "languageOptions": undefined,
 			    "linterOptions": undefined,
 			    "plugins": undefined,
@@ -223,6 +227,7 @@ describe(mergeAllExtensions, () => {
 			    "files": [
 			      "**/*.js",
 			    ],
+			    "ignores": undefined,
 			    "languageOptions": undefined,
 			    "linterOptions": undefined,
 			    "plugins": undefined,
@@ -290,6 +295,115 @@ describe(mergeAllExtensions, () => {
 			        },
 			      },
 			    ],
+			  },
+			]
+		`);
+	});
+
+	test("when the same files have different ignores", () => {
+		const actual = mergeAllExtensions(
+			{
+				files: ["src/**/*.ts"],
+				ignores: ["**/*.test.ts"],
+				rules: { a: "error" },
+			},
+			{
+				files: ["src/**/*.ts"],
+				rules: { b: "error" },
+			},
+		);
+
+		expect(actual).toMatchInlineSnapshot(`
+			[
+			  {
+			    "files": [
+			      "src/**/*.ts",
+			    ],
+			    "ignores": [
+			      "**/*.test.ts",
+			    ],
+			    "rules": {
+			      "a": "error",
+			    },
+			  },
+			  {
+			    "files": [
+			      "src/**/*.ts",
+			    ],
+			    "rules": {
+			      "b": "error",
+			    },
+			  },
+			]
+		`);
+	});
+
+	test("when the same files have the same ignores", () => {
+		const actual = mergeAllExtensions(
+			{
+				files: ["src/**/*.ts"],
+				ignores: ["**/*.test.ts"],
+				rules: { a: "error" },
+			},
+			{
+				files: ["src/**/*.ts"],
+				ignores: ["**/*.test.ts"],
+				rules: { b: "error" },
+			},
+		);
+
+		expect(actual).toMatchInlineSnapshot(`
+			[
+			  {
+			    "extends": [],
+			    "files": [
+			      "src/**/*.ts",
+			    ],
+			    "ignores": [
+			      "**/*.test.ts",
+			    ],
+			    "languageOptions": undefined,
+			    "linterOptions": undefined,
+			    "plugins": undefined,
+			    "rules": {
+			      "a": "error",
+			      "b": "error",
+			    },
+			    "settings": undefined,
+			  },
+			]
+		`);
+	});
+
+	test("when the same files have empty and missing ignores", () => {
+		const actual = mergeAllExtensions(
+			{
+				files: ["src/**/*.ts"],
+				ignores: [],
+				rules: { a: "error" },
+			},
+			{
+				files: ["src/**/*.ts"],
+				rules: { b: "error" },
+			},
+		);
+
+		expect(actual).toMatchInlineSnapshot(`
+			[
+			  {
+			    "extends": [],
+			    "files": [
+			      "src/**/*.ts",
+			    ],
+			    "ignores": [],
+			    "languageOptions": undefined,
+			    "linterOptions": undefined,
+			    "plugins": undefined,
+			    "rules": {
+			      "a": "error",
+			      "b": "error",
+			    },
+			    "settings": undefined,
 			  },
 			]
 		`);

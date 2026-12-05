@@ -5,6 +5,7 @@ import { PackageJson } from "zod-package-json";
 import { base } from "../base.ts";
 import { blockTSDown } from "./blockTSDown.ts";
 import { blockVite } from "./blockVite.ts";
+import { intakeBinOnly } from "./intake/intakeBinOnly.ts";
 import { intakeFileAsJson } from "./intake/intakeFileAsJson.ts";
 import { intakeFileTSDown } from "./intake/intakeFileTSDown.ts";
 
@@ -27,6 +28,10 @@ export const blockExports = base.createBlock({
 		name: "Exports",
 	},
 	intake({ files }) {
+		if (intakeBinOnly(files)) {
+			return { binOnly: true };
+		}
+
 		const packageData = intakeFileAsJson(files, ["package.json"]);
 		const exports = zExports.safeParse(packageData?.exports).data;
 		const { ".": entry, ...rawSubpaths } =
@@ -53,6 +58,11 @@ export const blockExports = base.createBlock({
 			: undefined;
 	},
 	produce({ options, props }) {
+		// Packages with only bins have no entry point to export or run
+		if (props.binOnly) {
+			return {};
+		}
+
 		const {
 			conditions,
 			filePath = "./dist/index.mjs",
@@ -84,6 +94,7 @@ export const blockExports = base.createBlock({
 		};
 	},
 	props: {
+		binOnly: z.boolean().optional(),
 		conditions: zConditions.optional(),
 		filePath: zFilePath.optional(),
 		runArgs: z.array(z.string()).default([]),

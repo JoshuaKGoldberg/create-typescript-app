@@ -1,6 +1,7 @@
 import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, it, test, vi } from "vitest";
 
+import { blockESLint } from "./blockESLint.ts";
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
 import { blockTypeScript } from "./blockTypeScript.ts";
 import { optionsBase } from "./options.fakes.ts";
@@ -368,6 +369,30 @@ describe(blockTypeScript, () => {
 			}
 			"
 		`);
+	});
+
+	test("with an include addon passes include to blockESLint", () => {
+		const creation = testBlock(blockTypeScript, {
+			options: optionsBase,
+			props: {
+				include: ["*.config.ts", "scripts"],
+			},
+		});
+
+		expect(creation.extensions).toContainEqual({
+			block: blockESLint,
+			props: { tsconfigInclude: ["*.config.ts", "scripts"] },
+		});
+	});
+
+	test("without an include addon does not pass include to blockESLint", () => {
+		const creation = testBlock(blockTypeScript, {
+			options: optionsBase,
+		});
+
+		expect(creation.extensions).not.toContainEqual(
+			expect.objectContaining({ block: blockESLint }),
+		);
 	});
 
 	test("with an outDir addon", () => {

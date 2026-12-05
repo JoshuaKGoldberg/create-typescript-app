@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.89.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.88.0...2.89.0) (2026-12-05)
+
+### Features
+
+- allow customizing Vitest env ([#2871](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2871)) ([9691e0d](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9691e0d0c12e7d06a7158f0c21bcdc98f0f32612)), closes [#2866](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2866)
+- export a type for createConfig's return value ([#2873](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2873)) ([da3201d](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/da3201d9af7e7c5afbb3fce36bbe2faf71892ee1)), closes [#2868](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2868)
+
+### Bug Fixes
+
+- don't add src/index.ts entry and exports to bin-only packages ([#2874](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2874)) ([4bf3e9b](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4bf3e9b7a08f298f4f68f9eaf19da6d82f9763e5)), closes [#2864](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2864)
+
 ## [2.88.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.26...2.88.0) (2026-12-05)
 
 ### Features

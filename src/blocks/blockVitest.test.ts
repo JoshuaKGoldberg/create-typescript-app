@@ -563,6 +563,10 @@ describe(blockVitest, () => {
 					exclude: ["other"],
 					include: ["src/"],
 				},
+				env: {
+					"MY-APP_DIR": "/tmp/my-app",
+					TZ: "UTC",
+				},
 				environment: "happy-dom",
 				exclude: ["lib/"],
 				flags: ["--typecheck"],
@@ -792,6 +796,7 @@ describe(blockVitest, () => {
 						include: ["src/"],
 						reporter: ["html", "lcov"],
 					},
+					env: { "MY-APP_DIR": "/tmp/my-app", TZ: "UTC" },
 					environment: "happy-dom",
 					exclude: ["lib/", "node_modules"],
 					setupFiles: ["console-fail-test/setup"],
@@ -1049,6 +1054,33 @@ describe(blockVitest, () => {
 		`);
 	});
 
+	test("with unsorted env", () => {
+		const creation = testBlock(blockVitest, {
+			options: optionsBase,
+			props: {
+				env: Object.fromEntries([
+					["TZ", "UTC"],
+					["APP_DIR", "/tmp/app"],
+				]),
+			},
+		});
+
+		expect(creation.files?.["vitest.config.ts"]).toContain(
+			`env: { APP_DIR: "/tmp/app", TZ: "UTC" },`,
+		);
+	});
+
+	test("with empty env", () => {
+		const creation = testBlock(blockVitest, {
+			options: optionsBase,
+			props: {
+				env: {},
+			},
+		});
+
+		expect(creation.files?.["vitest.config.ts"]).not.toContain("env:");
+	});
+
 	test("with excludeRemovals", () => {
 		const creation = testBlock(blockVitest, {
 			options: optionsBase,
@@ -1189,6 +1221,89 @@ export default defineConfig({
 
 export default defineConfig({
 	test: {
+		environment: "happy-dom",
+	},
+});
+`,
+					],
+				},
+				options: optionsBase,
+			});
+
+			expect(actual).toEqual({
+				environment: "happy-dom",
+			});
+		});
+
+		it("returns env when it exists in vitest.config.ts", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						`import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	test: {
+		env: {
+			"MY-APP_DIR": "/tmp/my-app",
+			TZ: "UTC",
+		},
+	},
+});
+`,
+					],
+				},
+				options: optionsBase,
+			});
+
+			expect(actual).toEqual({
+				env: {
+					"MY-APP_DIR": "/tmp/my-app",
+					TZ: "UTC",
+				},
+			});
+		});
+
+		it("skips env values that are not strings in vitest.config.ts", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						`import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	test: {
+		env: {
+			DEBUG: true,
+			PORT: 3000,
+			TZ: "UTC",
+		},
+		environment: "happy-dom",
+	},
+});
+`,
+					],
+				},
+				options: optionsBase,
+			});
+
+			expect(actual).toEqual({
+				env: {
+					TZ: "UTC",
+				},
+				environment: "happy-dom",
+			});
+		});
+
+		it("returns no env when no env values in vitest.config.ts are strings", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						`import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	test: {
+		env: {
+			PORT: 3000,
+		},
 		environment: "happy-dom",
 	},
 });

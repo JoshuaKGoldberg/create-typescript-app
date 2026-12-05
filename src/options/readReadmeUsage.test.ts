@@ -54,4 +54,28 @@ describe(readReadmeUsage, () => {
 
 		expect(actual).toBe("## Usage\n\n  Content.");
 	});
+
+	it("keeps a ### Development subsection when it is within ## Usage", async () => {
+		const actual = await readReadmeUsage(() =>
+			Promise.resolve(
+				"## Usage\n\nContent.\n\n### Development\n\nMore content.\n\n## Development",
+			),
+		);
+
+		expect(actual).toBe(
+			"## Usage\n\nContent.\n\n### Development\n\nMore content.",
+		);
+	});
+
+	it("keeps a ### Development subsection when no next important heading is found", async () => {
+		const actual = await readReadmeUsage(() =>
+			Promise.resolve(
+				"## Usage\n\nContent.\n\n### Development\n\nMore content.",
+			),
+		);
+
+		expect(actual).toBe(
+			"## Usage\n\nContent.\n\n### Development\n\nMore content.",
+		);
+	});
 });

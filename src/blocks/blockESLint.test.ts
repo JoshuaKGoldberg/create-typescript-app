@@ -1466,6 +1466,73 @@ describe(blockESLint, () => {
 		`);
 	});
 
+	test("with an addon extension that has ignores", () => {
+		const creation = testBlock(blockESLint, {
+			options: optionsBase,
+			props: {
+				extensions: [
+					{
+						files: ["src/core/**/*.ts"],
+						ignores: ["**/*.test.ts"],
+						rules: { "no-restricted-imports": "error" },
+					},
+					{
+						files: ["src/core/**/*.ts"],
+						rules: { "no-console": "error" },
+					},
+					{
+						files: ["src/core/**/*.ts"],
+						ignores: [],
+						rules: { "no-debugger": "error" },
+					},
+				],
+			},
+		});
+
+		expect(creation.files?.["eslint.config.ts"]).toMatchInlineSnapshot(`
+			[
+			  "import eslint from "@eslint/js";
+			import { defineConfig, globalIgnores } from "eslint/config";
+			import tseslint from "typescript-eslint";
+
+			export default defineConfig(
+				globalIgnores(["dist", "node_modules", "pnpm-lock.yaml"], "Global Ignores"),
+				{ linterOptions: { reportUnusedDisableDirectives: "error" } },
+				{
+					extends: [
+						eslint.configs.recommended,
+						tseslint.configs.strictTypeChecked,
+						tseslint.configs.stylisticTypeChecked,
+					],
+					files: ["**/*.{js,ts}"],
+					languageOptions: {
+						parserOptions: {
+							projectService: { allowDefaultProject: ["*.config.*s"] },
+						},
+					},
+				},
+				{
+					files: ["src/core/**/*.ts"],
+					ignores: ["**/*.test.ts"],
+					rules: { "no-restricted-imports": "error" },
+				},
+				{
+					extends: [],
+					files: ["src/core/**/*.ts"],
+					rules: { "no-console": "error", "no-debugger": "error" },
+				},
+			);
+			",
+			  {
+			    "previously": [
+			      "eslint.config.js",
+			      "eslint.config.mjs",
+			    ],
+			  },
+			]
+		`);
+	});
+
 	test("with a scriptFileExtensions addon", () => {
 		const creation = testBlock(blockESLint, {
 			options: optionsBase,

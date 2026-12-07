@@ -1,10 +1,13 @@
+import { IntakeDirectory } from "bingo-fs";
 import { z } from "zod";
 import { PackageJson } from "zod-package-json";
 
 import { base } from "../base.ts";
 import { blockTSDown } from "./blockTSDown.ts";
 import { blockVite } from "./blockVite.ts";
+import { intakeBinOnly } from "./intake/intakeBinOnly.ts";
 import { intakeFileAsJson } from "./intake/intakeFileAsJson.ts";
+import { intakeFileTSDown } from "./intake/intakeFileTSDown.ts";
 
 const zBrowser = PackageJson.shape.browser;
 const zFilePath = z.string();
@@ -25,6 +28,10 @@ export const blockExports = base.createBlock({
 		name: "Exports",
 	},
 	intake({ files }) {
+		if (intakeBinOnly(files)) {
+			return { binOnly: true };
+		}
+
 		const packageData = intakeFileAsJson(files, ["package.json"]);
 		const exports = zExports.safeParse(packageData?.exports).data;
 		const { ".": entry, ...rawSubpaths } =
@@ -42,7 +49,8 @@ export const blockExports = base.createBlock({
 
 		const filePath =
 			packageData?.exports === undefined
-				? zFilePath.safeParse(packageData?.main).data
+				? (zFilePath.safeParse(packageData?.main).data ??
+					getDefaultFilePath(files, packageData?.type))
 				: entry;
 
 		return filePath
@@ -50,6 +58,11 @@ export const blockExports = base.createBlock({
 			: undefined;
 	},
 	produce({ options, props }) {
+		// Packages with only bins have no entry point to export or run
+		if (props.binOnly) {
+			return {};
+		}
+
 		const {
 			conditions,
 			filePath = "./dist/index.mjs",
@@ -81,6 +94,7 @@ export const blockExports = base.createBlock({
 		};
 	},
 	props: {
+		binOnly: z.boolean().optional(),
 		conditions: zConditions.optional(),
 		filePath: zFilePath.optional(),
 		runArgs: z.array(z.string()).default([]),
@@ -133,6 +147,13 @@ function findRunnableFilePath(
 	}
 
 	return undefined;
+}
+
+function getDefaultFilePath(files: IntakeDirectory, type: unknown) {
+	return type !== "commonjs" &&
+		intakeFileTSDown(files)?.fixedExtension === false
+		? "./dist/index.js"
+		: undefined;
 }
 
 function getRunnableFilePaths(

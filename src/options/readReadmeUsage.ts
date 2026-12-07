@@ -10,7 +10,7 @@ export async function readReadmeUsage(getReadme: () => Promise<string>) {
 
 	const remaining = readme.slice(indexOfUsage);
 	const indexOfNextKnownHeading = remaining.search(
-		/## (?:Development|Contributing|Contributors)/,
+		/^## (?:Development|Contributing|Contributors)/m,
 	);
 
 	const usage = (

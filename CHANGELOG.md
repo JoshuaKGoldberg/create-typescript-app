@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.89.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.88.0...2.89.0) (2026-12-05)
+
+### Features
+
+- allow customizing Vitest env ([#2871](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2871)) ([9691e0d](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9691e0d0c12e7d06a7158f0c21bcdc98f0f32612)), closes [#2866](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2866)
+- export a type for createConfig's return value ([#2873](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2873)) ([da3201d](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/da3201d9af7e7c5afbb3fce36bbe2faf71892ee1)), closes [#2868](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2868)
+
+### Bug Fixes
+
+- don't add src/index.ts entry and exports to bin-only packages ([#2874](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2874)) ([4bf3e9b](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4bf3e9b7a08f298f4f68f9eaf19da6d82f9763e5)), closes [#2864](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2864)
+
+## [2.88.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.26...2.88.0) (2026-12-05)
+
+### Features
+
+- allow ignores in blockESLint extensions ([#2870](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2870)) ([ff6c6af](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/ff6c6aff94c535bf5f84eb10470371b1295d2ae1)), closes [#2867](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2867)
+
+### Bug Fixes
+
+- keep ### subsections in README usage intake ([#2869](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2869)) ([262434a](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/262434a8bcf3be9a8b2ea6c9bcc8c29715e4ca70)), closes [#2863](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2863)
+
+## [2.87.26](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.25...2.87.26) (2026-12-01)
+
+### Bug Fixes
+
+- preserve CSpell dictionaries in transition mode ([#2836](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2836)) ([9958d05](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/9958d05bd96d6e97c7a52e4a3ba8d5dd535a6e57)), closes [#2835](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2835)
+- preserve knip.jsonc settings in transition mode ([#2846](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2846)) ([c132295](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/c1322959a1ce3a716f6ee089541a3d260e21521f)), closes [#2845](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2845)
+- remove old lint-markdown workflows in transition mode ([#2844](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2844)) ([7fc8400](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/7fc84001e52271d724b1e473e68fd7c26ed1efba)), closes [#2843](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2843)
+- use the built .js extension for a default package.json exports ([#2838](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2838)) ([e1f0d90](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e1f0d90de0d36e37af1a67797e537faee5e6f8b6)), closes [#2837](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2837)
+
+## [2.87.25](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.24...2.87.25) (2026-12-01)
+
+### Bug Fixes
+
+- keep linting .jsx and .tsx files with typescript-eslint in transition mode ([#2834](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2834)) ([3dfad44](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/3dfad4421b84d554192985827e3fe9febdd140c8)), closes [#2833](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2833)
+- merge tsconfig.json lib values case-insensitively ([#2842](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2842)) ([a828659](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a8286591f05e60a20bc0fc89c4aa68c40ae9dce9)), closes [#2841](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2841)
+- remove old build workflow when transitioning to Next.js ([#2840](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2840)) ([14be8f3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/14be8f3024eb690e15d0aa074e3f0ba9d69b36fa)), closes [#2839](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2839)
+
 ## [2.87.24](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.87.23...2.87.24) (2026-11-25)
 
 ### Bug Fixes

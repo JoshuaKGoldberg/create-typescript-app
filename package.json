@@ -87,7 +87,7 @@
 		"console-fail-test": "0.10.0",
 		"cspell": "10.7.0",
 		"eslint": "10.16.0",
-		"eslint-plugin-jsdoc": "65.5.0",
+		"eslint-plugin-jsdoc": "65.7.5",
 		"eslint-plugin-jsonc": "3.4.1",
 		"eslint-plugin-markdown-links": "0.11.0",
 		"eslint-plugin-n": "18.6.0",

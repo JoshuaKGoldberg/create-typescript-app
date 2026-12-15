@@ -156,8 +156,6 @@ export const base = createBase({
 			.string()
 			.optional()
 			.describe("pnpm version for package.json's packageManager field"),
-		// This matches Bingo's --repo-visibility flag, so that it's also set here.
-		// Bingo can't parse z.enum() options from the CLI, hence the z.union().
 		"repo-visibility": z
 			.union([z.literal("public"), z.literal("private"), z.literal("internal")])
 			.optional()

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.90.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.0...2.90.1) (2026-12-15)
+
+### Bug Fixes
+
+- omit tsconfig-included files from ESLint allowDefaultProject ([#2872](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2872)) ([aeb98f5](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/aeb98f5fb6425c5071c27a1bb1578fa1d01734c5)), closes [#2865](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2865)
+
 ## [2.90.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.4...2.90.0) (2026-12-15)
 
 ### Features

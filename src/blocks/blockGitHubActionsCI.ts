@@ -60,7 +60,7 @@ export const blockGitHubActionsCI = base.createBlock({
 								"actions/setup-node",
 								"v7",
 								options.workflowsVersions,
-								"949feb2413d6458794dcd2491c4babbbce0c15c1",
+								"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
 							),
 							with: {
 								cache: "pnpm",
@@ -148,7 +148,7 @@ export const blockGitHubActionsCI = base.createBlock({
 													"actions/setup-node",
 													"v7",
 													options.workflowsVersions,
-													"949feb2413d6458794dcd2491c4babbbce0c15c1",
+													"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
 												),
 												with: {
 													cache: "pnpm",

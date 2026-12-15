@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.89.3](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.2...2.89.3) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency web-ext to v10 ([#2715](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2715)) ([e537763](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e537763ad2fa8d2b2854adab8b8b4398063859f4))
+- **deps:** update typescript-eslint monorepo to v8.75.0 ([#2850](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2850)) ([f989ee3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/f989ee35e30dda6ed3852224e40e04296f103354)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
 ## [2.89.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.1...2.89.2) (2026-12-15)
 
 ### Bug Fixes

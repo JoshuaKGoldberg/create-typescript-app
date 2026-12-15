@@ -8,13 +8,13 @@ describe(inputFromOctokit, () => {
 		const data = JSON.stringify({ found: true });
 
 		const actual = await testInput(inputFromOctokit, {
-			args: {
-				endpoint: "GET /repos/{owner}/{repo}/rulesets",
-				options: {},
-			},
 			fetchers: createMockFetchers(
 				vi.fn().mockResolvedValueOnce(new Response(data)),
 			),
+			props: {
+				endpoint: "GET /repos/{owner}/{repo}/rulesets",
+				options: {},
+			},
 		});
 
 		expect(actual).toEqual(data);
@@ -22,10 +22,6 @@ describe(inputFromOctokit, () => {
 
 	it("returns undefined when the request rejects", async () => {
 		const actual = await testInput(inputFromOctokit, {
-			args: {
-				endpoint: "GET /repos/{owner}/{repo}/rulesets",
-				options: {},
-			},
 			fetchers: createMockFetchers(
 				vi.fn().mockResolvedValueOnce(
 					new Response("", {
@@ -34,6 +30,10 @@ describe(inputFromOctokit, () => {
 					}),
 				),
 			),
+			props: {
+				endpoint: "GET /repos/{owner}/{repo}/rulesets",
+				options: {},
+			},
 		});
 
 		expect(actual).toBe(undefined);
@@ -41,13 +41,13 @@ describe(inputFromOctokit, () => {
 
 	it("returns undefined when there is no octokit fetcher", async () => {
 		const actual = await testInput(inputFromOctokit, {
-			args: {
-				endpoint: "GET /repos/{owner}/{repo}/rulesets",
-				options: {},
-			},
 			fetchers: {
 				fetch: vi.fn(),
 				octokit: undefined,
+			},
+			props: {
+				endpoint: "GET /repos/{owner}/{repo}/rulesets",
+				options: {},
 			},
 		});
 

@@ -197,7 +197,7 @@ export function blockESLintIntake(sourceText: string) {
 
 	function getObjectProperty(node: TSESTree.ObjectExpression, name: string) {
 		return node.properties.find(
-			(property): property is TSESTree.Property =>
+			(property): property is TSESTree.ObjectExpressionProperty =>
 				property.type === AST_NODE_TYPES.Property &&
 				property.key.type === AST_NODE_TYPES.Identifier &&
 				property.key.name === name,

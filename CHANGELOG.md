@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.89.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.1...2.89.2) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency @next/eslint-plugin-next to v16.5.1 ([#2878](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2878)) ([78e7fd2](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/78e7fd2fea740de60fd4512a9902932117e999c4)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+- **deps:** update dependency vite to v8.4.2 ([#2852](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2852)) ([57ff01c](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/57ff01cf3a48f4c8f84e7162476638e6a82fda7d))
+
+## [2.89.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.0...2.89.1) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update bingo ([#2849](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2849)) ([4c6a565](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4c6a5650838bcc52562c0c42bc54d73e1b4055ee)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
 ## [2.89.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.88.0...2.89.0) (2026-12-05)
 
 ### Features

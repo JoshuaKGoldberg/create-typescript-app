@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.90.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.4...2.90.0) (2026-12-15)
+
+### Features
+
+- add repo-visibility option for non-public repositories ([#2666](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2666)) ([c0340d2](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/c0340d29c6f5d00de714cf592e16fe35748b4907)), references [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618) [#2849](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2849)
+
 ## [2.89.4](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.3...2.89.4) (2026-12-15)
 
 ### Bug Fixes

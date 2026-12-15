@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.89.4](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.3...2.89.4) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency eslint-doc-generator to v3 ([#2712](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2712)) ([6f1d6f3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/6f1d6f32c948480b2a0d845f0871d71385661183))
+
 ## [2.89.3](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.2...2.89.3) (2026-12-15)
 
 ### Bug Fixes

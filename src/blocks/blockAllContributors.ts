@@ -8,6 +8,8 @@ import { base } from "../base.ts";
 import { startingOwnerContributions } from "../data/contributions.ts";
 import { Contributor } from "../schemas.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
+import { blockContributingDocs } from "./blockContributingDocs.ts";
+import { blockCSpell } from "./blockCSpell.ts";
 import { blockPrettier } from "./blockPrettier.ts";
 import { blockREADME } from "./blockREADME.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
@@ -26,15 +28,22 @@ export const blockAllContributors = base.createBlock({
 		const ownerContributions = Array.from(
 			new Set([...(owner?.contributions ?? []), ...startingOwnerContributions]),
 		);
-		const contributors = options.contributors?.map((contributor) =>
+		const contributors = (options.contributors ?? []).map((contributor) =>
 			contributor === owner
 				? { ...contributor, contributions: ownerContributions }
 				: contributor,
 		);
-		const contributions = contributors?.length;
+		const contributions = contributors.length;
 
 		return {
 			extensions: [
+				blockContributingDocs({
+					postMergeRecognition: `Once your PR is merged, if you haven't yet been added to the [_Contributors_ table in the README.md](../README.md#contributors) for its [type of contribution](https://allcontributors.org/docs/en/emoji-key "Allcontributors emoji key"), you should be soon.
+Please do ping the maintainer who merged your PR if that doesn't happen within 24 hours - it was likely an oversight on our end!`,
+				}),
+				blockCSpell({
+					ignorePaths: [".all-contributorsrc"],
+				}),
 				blockPrettier({
 					ignores: ["/.all-contributorsrc"],
 				}),
@@ -54,33 +63,32 @@ export const blockAllContributors = base.createBlock({
 							src: `https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-${contributions}-21bb42.svg`,
 						},
 					],
-					sections: contributors
-						? [
-								printAllContributorsTable(contributors, {
-									projectName: options.repository,
-									projectOwner: options.owner,
-								}),
-							]
-						: undefined,
+					sections: [
+						printAllContributorsTable(contributors, {
+							projectName: options.repository,
+							projectOwner: options.owner,
+						}),
+					],
 				}),
 			],
 			files: {
-				".all-contributorsrc": JSON.stringify(
-					{
-						badgeTemplate:
-							'	<a href="#contributors" target="_blank"><img alt="👪 All Contributors: <%= contributors.length %>" src="https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-<%= contributors.length %>-21bb42.svg" /></a>',
-						commitType: "docs",
-						contributors: contributors ?? [],
-						contributorsPerLine: 7,
-						contributorsSortAlphabetically: true,
-						files: ["README.md"],
-						projectName: options.repository,
-						projectOwner: options.owner,
-						repoType: "github",
-					},
-					null,
-					2,
-				),
+				".all-contributorsrc":
+					JSON.stringify(
+						{
+							badgeTemplate:
+								'	<a href="#contributors" target="_blank"><img alt="👪 All Contributors: <%= contributors.length %>" src="https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-<%= contributors.length %>-21bb42.svg" /></a>',
+							commitType: "docs",
+							contributors,
+							contributorsPerLine: 7,
+							contributorsSortAlphabetically: true,
+							files: ["README.md"],
+							projectName: options.repository,
+							projectOwner: options.owner,
+							repoType: "github",
+						},
+						null,
+						2,
+					) + "\n",
 				".github": {
 					workflows: {
 						"contributors.yaml": withPreviously(
@@ -104,6 +112,7 @@ export const blockAllContributors = base.createBlock({
 											"JoshuaKGoldberg/all-contributors-auto-action",
 											"v0.7.0",
 											options.workflowsVersions,
+											"c578423db9b2c14d3cee9c72f6c2aed31c128030",
 										),
 									},
 								],
@@ -132,6 +141,17 @@ interface ProjectOptions {
 	projectOwner: string;
 }
 
+function formatAvatarUrl(avatarUrl: string) {
+	if (!URL.canParse(avatarUrl)) {
+		return avatarUrl;
+	}
+
+	const url = new URL(avatarUrl);
+	url.searchParams.append("size", "100");
+
+	return url.toString();
+}
+
 function printAllContributorsTable(
 	contributors: Contributor[],
 	project: ProjectOptions,
@@ -146,9 +166,13 @@ function printAllContributorsTable(
 		`  <tbody>`,
 		`    <tr>`,
 		// This intentionally uses the same sort as all-contributors-cli:
-		// https://github.com/all-contributors/cli/blob/74bc388bd6f0ae2658e6495e9d3781d737438a97/src/generate/index.js#L76
+		// https://github.com/all-contributors/cli/blob/ad2f3c0de6521be6e8e736a57e0a31adeb58895d/src/generate/index.js#L92
 		...contributors
-			.toSorted((a, b) => Number(a.name > b.name) - Number(a.name < b.name))
+			.toSorted((a, b) =>
+				(a.name || a.login).localeCompare(b.name || b.login, undefined, {
+					sensitivity: "base",
+				}),
+			)
 			.flatMap((contributor, i) => {
 				const row = printContributorCell(contributor, project);
 
@@ -172,7 +196,7 @@ function printContributorCell(
 	return [
 		`      <td align="center" valign="top" width="14.28%">`,
 		`<a href="${contributor.profile}">`,
-		`<img src="${contributor.avatar_url}?s=100" width="100px;" alt="${contributor.name}"/>`,
+		`<img src="${formatAvatarUrl(contributor.avatar_url)}" width="100px" height="100px" alt="${contributor.name}"/>`,
 		`<br />`,
 		`<sub><b>${contributor.name}</b></sub></a><br />`,
 		contributor.contributions

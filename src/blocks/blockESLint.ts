@@ -6,6 +6,7 @@ import { z } from "zod";
 import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
+import { trimPrecedingSlash } from "../utils/trimPrecedingSlash.ts";
 import { zActionStep } from "./actions/steps.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
@@ -24,6 +25,7 @@ import {
 	zExtension,
 	zPackageImport,
 } from "./eslint/schemas.ts";
+import { sortExtensions } from "./eslint/sortExtensions.ts";
 import { withPreviously } from "./files/withPreviously.ts";
 import { intakeFile } from "./intake/intakeFile.ts";
 import { CommandPhase } from "./phases.ts";
@@ -49,6 +51,7 @@ export const blockESLint = base.createBlock({
 			beforeLintSteps,
 			explanations,
 			extensions,
+			ignoreRemovals,
 			ignores,
 			imports,
 			scriptFileExtensions,
@@ -78,34 +81,40 @@ export const blockESLint = base.createBlock({
 
 		const ignoreLines = Array.from(
 			new Set(
-				["dist", "node_modules", "pnpm-lock.yaml", ...ignores].map((ignore) =>
-					JSON.stringify(ignore),
-				),
+				["dist", "node_modules", "pnpm-lock.yaml", ...ignores]
+					.filter((ignore) => !ignoreRemovals.includes(ignore))
+					.map((ignore) => JSON.stringify(ignore)),
 			),
 		).sort();
 
-		const extensionEntries = mergeAllExtensions(
+		const bins = (
+			typeof options.bin === "object"
+				? Object.values(options.bin)
+				: [options.bin]
+		)
+			.map(trimPrecedingSlash)
+			.filter((bin) => bin !== undefined);
+
+		const scriptFiles = getScriptFileExtension(options);
+		const scriptFilesWithAdditions = getScriptFileExtension(options, [
+			...scriptFileExtensions,
+			...(bins.some(isSourceModuleBin) ? ["mjs"] : []),
+			...(options.type === "commonjs" ? ["mts"] : []),
+		]);
+
+		const extensionEntries = [
 			{
 				extends: [
 					"eslint.configs.recommended",
 					"tseslint.configs.strictTypeChecked",
 					"tseslint.configs.stylisticTypeChecked",
 				],
-				files: [getScriptFileExtension(options)],
+				files: [scriptFiles],
 				languageOptions: {
 					parserOptions: {
 						projectService: {
 							allowDefaultProject: Array.from(
-								new Set(
-									[
-										"*.config.*s",
-										...(typeof options.bin === "object"
-											? Object.values(options.bin)
-											: [options.bin]),
-									]
-										.filter(Boolean)
-										.sort(),
-								),
+								new Set(["*.config.*s", ...bins].filter(Boolean).sort()),
 							),
 						},
 					},
@@ -120,25 +129,16 @@ export const blockESLint = base.createBlock({
 						},
 					]
 				: []),
-		);
+		].map((extension) => ({
+			...extension,
+			files: extension.files.map((files) =>
+				files === scriptFiles ? scriptFilesWithAdditions : files,
+			),
+		}));
 
-		const scriptFiles = getScriptFileExtension(options);
-		const scriptFilesWithAdditions = getScriptFileExtension(
-			options,
-			scriptFileExtensions,
-		);
-
-		const extensionLines = extensionEntries
-			.map((extension) => ({
-				...extension,
-				files: extension.files.map((files) =>
-					files === scriptFiles ? scriptFilesWithAdditions : files,
-				),
-			}))
-			.sort((a, b) =>
-				processForSort(a.files).localeCompare(processForSort(b.files)),
-			)
-			.map(printExtension);
+		const extensionLines = sortExtensions(
+			mergeAllExtensions(...extensionEntries),
+		).map(printExtension);
 
 		return {
 			extensions: [
@@ -266,6 +266,7 @@ export default defineConfig(
 		beforeLintSteps: z.array(zActionStep).default([]),
 		explanations: z.array(z.string()).default([]),
 		extensions: z.array(zExtension).default([]),
+		ignoreRemovals: z.array(z.string()).default([]),
 		ignores: z.array(z.string()).default([]),
 		imports: z.array(zPackageImport).default([]),
 		scriptFileExtensions: z.array(z.string()).default([]),
@@ -285,7 +286,12 @@ export default defineConfig(
 					],
 				}),
 				blockRemoveFiles({
-					files: [".eslintrc*", ".eslintignore", "eslint.config.{cjs,js,mjs}"],
+					files: [
+						".eslintrc*",
+						".eslintignore",
+						"eslint.config.{cjs,js,mjs}",
+						"tsconfig.eslint.json",
+					],
 				}),
 				blockRemoveWorkflows({
 					workflows: ["eslint", "lint"],
@@ -317,11 +323,17 @@ function groupByComment(rulesGroups: ExtensionRuleGroup[]) {
 	return grouped;
 }
 
+function isSourceModuleBin(bin: string) {
+	return bin.endsWith(".mjs") && !bin.startsWith("dist/");
+}
+
 function printExtension(extension: Extension) {
 	return [
 		"{",
 		extension.extends && `extends: [${extension.extends.join(", ")}],`,
 		`files: [${extension.files.map((glob) => JSON.stringify(glob)).join(", ")}],`,
+		extension.ignores?.length &&
+			`ignores: [${extension.ignores.map((glob) => JSON.stringify(glob)).join(", ")}],`,
 		extension.languageOptions &&
 			`languageOptions: ${JSON.stringify(extension.languageOptions).replace('"import.meta.dirname"', "import.meta.dirname")},`,
 		extension.linterOptions &&
@@ -354,8 +366,4 @@ function printExtensionRules(rules: ExtensionRules) {
 
 function printGroupComment(comment: string | undefined) {
 	return comment ? `\n\n// ${comment.replaceAll("\n", "\n// ")}\n` : "";
-}
-
-function processForSort(files: string[]) {
-	return files.join("").replaceAll("{", "");
 }

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
-import { blockCSpell } from "./blockCSpell.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
@@ -13,20 +12,35 @@ import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
 import { blockVSCode } from "./blockVSCode.ts";
 import { formatIgnoreFile } from "./files/formatIgnoreFile.ts";
 import { withPreviously } from "./files/withPreviously.ts";
+import { intakeFile } from "./intake/intakeFile.ts";
 import { CommandPhase } from "./phases.ts";
+
+const formatCommand = "npx pretty-quick --staged";
+
+const formatterCommandMatcher =
+	/(?<=(?:^|&&|;)\s*)(?:(?:npx|pnpx|(?:npm|pnpm|yarn)(?: (?:dlx|exec|run))?)(?: -\S+)* )?(?:lint-staged|pretty-quick)(?:@\S+)?(?: [^\s&;|]+)*(?=\s*(?:$|&&|\|\||;))/gu;
+
+const huskyBoilerplateMatcher = /^#!.*\bsh$|\/_\/husky\.sh/u;
 
 export const blockPrettier = base.createBlock({
 	about: {
 		name: "Prettier",
 	},
-	produce({ props }) {
-		const { ignores, overrides, plugins, runBefore } = props;
+	intake({ files }) {
+		const preCommit = intakeFile(files, [".husky", "pre-commit"]);
+
+		return preCommit && { preCommit: updatePreCommit(preCommit[0]) };
+	},
+	produce({ options, props }) {
+		const { ignores, overrides, plugins, preCommit, runBefore } = props;
+
+		const configFileName =
+			options.type === "commonjs"
+				? "prettier.config.mts"
+				: "prettier.config.ts";
 
 		return {
 			extensions: [
-				blockCSpell({
-					ignorePaths: [".all-contributorsrc"],
-				}),
 				blockDevelopmentDocs({
 					sections: {
 						Formatting: {
@@ -76,14 +90,16 @@ pnpm format --write
 			files: {
 				".husky": {
 					".gitignore": "_\n",
-					"pre-commit": ["npx pretty-quick --staged\n", { executable: true }],
+					"pre-commit": [`${preCommit}\n`, { executable: true }],
 				},
 				".prettierignore": formatIgnoreFile(
-					["/.husky", "/dist", "/pnpm-lock.yaml", ...ignores].sort(),
+					Array.from(
+						new Set(["/.husky", "/dist", "/pnpm-lock.yaml", ...ignores]),
+					).sort(),
 				),
-				"prettier.config.ts": withPreviously(
+				[configFileName]: withPreviously(
 					formatFile(
-						"prettier.config.ts",
+						configFileName,
 						`import type { Config } from "prettier";
 
 export default ${JSON.stringify({
@@ -93,7 +109,9 @@ export default ${JSON.stringify({
 						})} satisfies Config;
 `,
 					),
-					[".prettierrc.json"],
+					options.type === "commonjs"
+						? [".prettierrc.json", "prettier.config.ts"]
+						: [".prettierrc.json"],
 				),
 			},
 			scripts: [
@@ -117,9 +135,10 @@ export default ${JSON.stringify({
 			)
 			.default([]),
 		plugins: z.array(z.string()).default([]),
+		preCommit: z.string().default(formatCommand),
 		runBefore: z.array(z.string()).default([]),
 	},
-	transition() {
+	transition({ options }) {
 		return {
 			extensions: [
 				blockPackageJson({
@@ -139,7 +158,9 @@ export default ${JSON.stringify({
 						".lintstagedrc*",
 						".prettierrc*",
 						"lint-staged.config.*",
-						"prettier.config.{c,j,m}*",
+						options.type === "commonjs"
+							? "prettier.config.{c,j,mj}*"
+							: "prettier.config.{c,j,m}*",
 					],
 				}),
 				blockRemoveWorkflows({
@@ -149,3 +170,21 @@ export default ${JSON.stringify({
 		};
 	},
 });
+
+function updatePreCommit(preCommit: string) {
+	const lines = preCommit
+		.trim()
+		.split(/\r?\n/u)
+		.filter((line) => !huskyBoilerplateMatcher.test(line))
+		.map((line) => line.replaceAll(formatterCommandMatcher, formatCommand))
+		.filter(
+			(line, index, all) =>
+				line !== formatCommand || all.indexOf(line) === index,
+		);
+
+	if (!lines.some((line) => line.includes(formatCommand))) {
+		lines.push(formatCommand);
+	}
+
+	return lines.join("\n").trim();
+}

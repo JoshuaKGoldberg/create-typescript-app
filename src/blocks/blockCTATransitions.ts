@@ -5,7 +5,6 @@ import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockRepositoryBranchRuleset } from "./blockRepositoryBranchRuleset.ts";
 import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
-import { blockZizmor } from "./blockZizmor.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { formatYaml } from "./files/formatYaml.ts";
 import { withPreviously } from "./files/withPreviously.ts";
@@ -38,11 +37,6 @@ export const blockCTATransitions = base.createBlock({
 						},
 					],
 				}),
-				blockZizmor({
-					rules: {
-						"bot-conditions": { ignore: ["cta.yaml"] },
-					},
-				}),
 			],
 			files: {
 				".github": {
@@ -70,8 +64,9 @@ export const blockCTATransitions = base.createBlock({
 												id: "auto-commit-action",
 												uses: resolveUses(
 													"stefanzweifel/git-auto-commit-action",
-													"v5",
+													"v7",
 													options.workflowsVersions,
+													"d0b01107b5db882071f96de5dd4b54961ea93f4c",
 												),
 												with: {
 													commit_author:
@@ -86,8 +81,9 @@ export const blockCTATransitions = base.createBlock({
 												if: "steps.auto-commit-action.outputs.changes_detected == 'true'",
 												uses: resolveUses(
 													"mshick/add-pr-comment",
-													"v2",
+													"v3",
 													options.workflowsVersions,
+													"ec328af66588ab8f77cdeb2c264f14aba45bbf59",
 												),
 												with: {
 													issue: "${{ github.event.pull_request.number }}",
@@ -99,7 +95,7 @@ export const blockCTATransitions = base.createBlock({
 														"Cheers!",
 														" — _The Friendly Bingo Bot_ 💝",
 														"",
-														"> ℹ️ These automatic commits keep your repository up-to-date with new versions of [create-typescript-app](https://github.com/JoshuaKGoldberg/create-typescript-app). If you want to opt out, delete your `.github/workflows/cta-transitions.yaml` file.",
+														"> ℹ️ These automatic commits keep your repository up-to-date with new versions of [create-typescript-app](https://github.com/JoshuaKGoldberg/create-typescript-app). If you want to opt out, delete your `.github/workflows/cta.yaml` file.",
 													].join("\n"),
 												},
 											},
@@ -109,6 +105,7 @@ export const blockCTATransitions = base.createBlock({
 													"JoshuaKGoldberg/package-change-detector-action",
 													"v0.0.1",
 													options.workflowsVersions,
+													"6acfdff89acb0ece6a8550f92d8f37ea888e1288",
 												),
 												with: {
 													properties: "engines",
@@ -120,6 +117,7 @@ export const blockCTATransitions = base.createBlock({
 													"JoshuaKGoldberg/draft-pull-request-once-action",
 													"0.1.0",
 													options.workflowsVersions,
+													"bedb63df0d09d762e9d5b5b1839c8704a6526fcc",
 												),
 												with: {
 													"github-token": "${{ inputs.token }}",
@@ -155,11 +153,12 @@ export const blockCTATransitions = base.createBlock({
 								steps: [
 									{
 										id: "checkout",
-										if: `(github.actor == '${options.owner}' || github.actor == 'renovate[bot]') && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')`,
+										if: "github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')",
 										uses: resolveUses(
 											"actions/checkout",
-											"v4",
+											"v7",
 											options.workflowsVersions,
+											"3d3c42e5aac5ba805825da76410c181273ba90b1",
 										),
 										with: {
 											"fetch-depth": 0,
@@ -179,7 +178,7 @@ export const blockCTATransitions = base.createBlock({
 									},
 									{
 										if: "steps.checkout.outcome == 'skipped'",
-										run: "echo 'Skipping transition mode because the PR does not appear to be an automated or owner-created update to create-typescript-app.'",
+										run: "echo 'Skipping transition mode because the PR does not appear to be an update to create-typescript-app from a branch in this repository.'",
 									},
 								],
 							}),

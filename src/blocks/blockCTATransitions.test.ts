@@ -7,7 +7,6 @@ import { blockCTATransitions } from "./blockCTATransitions.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockRepositoryBranchRuleset } from "./blockRepositoryBranchRuleset.ts";
 import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
-import { blockZizmor } from "./blockZizmor.ts";
 import { optionsBase } from "./options.fakes.ts";
 
 describe(blockCTATransitions, () => {
@@ -38,11 +37,6 @@ describe(blockCTATransitions, () => {
 					},
 				],
 			}),
-			blockZizmor({
-				rules: {
-					"bot-conditions": { ignore: ["cta.yaml"] },
-				},
-			}),
 		]);
 		expect(creation.files).toMatchInlineSnapshot(`
 			{
@@ -65,14 +59,14 @@ describe(blockCTATransitions, () => {
 			    - run: npx create-typescript-app
 			      shell: bash
 			    - id: auto-commit-action
-			      uses: stefanzweifel/git-auto-commit-action@v5
+			      uses: stefanzweifel/git-auto-commit-action@v7
 			      with:
 			        commit_author: The Friendly Bingo Bot <bot@create.bingo>
 			        commit_message: Check in changes from re-running npx create-typescript-app
 			        commit_user_email: bot@create.bingo
 			        commit_user_name: The Friendly Bingo Bot
 			    - if: steps.auto-commit-action.outputs.changes_detected == 'true'
-			      uses: mshick/add-pr-comment@v2
+			      uses: mshick/add-pr-comment@v3
 			      with:
 			        issue: \${{ github.event.pull_request.number }}
 			        message: |-
@@ -83,7 +77,7 @@ describe(blockCTATransitions, () => {
 			          Cheers!
 			           — _The Friendly Bingo Bot_ 💝
 
-			          > ℹ️ These automatic commits keep your repository up-to-date with new versions of [create-typescript-app](https://github.com/JoshuaKGoldberg/create-typescript-app). If you want to opt out, delete your \`.github/workflows/cta-transitions.yaml\` file.
+			          > ℹ️ These automatic commits keep your repository up-to-date with new versions of [create-typescript-app](https://github.com/JoshuaKGoldberg/create-typescript-app). If you want to opt out, delete your \`.github/workflows/cta.yaml\` file.
 			    - id: package-change
 			      uses: JoshuaKGoldberg/package-change-detector-action@v0.0.1
 			      with:
@@ -117,8 +111,8 @@ describe(blockCTATransitions, () => {
 			    runs-on: ubuntu-latest
 			    steps:
 			      - id: checkout
-			        if: (github.actor == 'test-owner' || github.actor == 'renovate[bot]') && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')
-			        uses: actions/checkout@v4
+			        if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')
+			        uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
@@ -130,7 +124,7 @@ describe(blockCTATransitions, () => {
 			        with:
 			          token: \${{ secrets.ACCESS_TOKEN }}
 			      - if: steps.checkout.outcome == 'skipped'
-			        run: echo 'Skipping transition mode because the PR does not appear to be an automated or owner-created update to create-typescript-app.'
+			        run: echo 'Skipping transition mode because the PR does not appear to be an update to create-typescript-app from a branch in this repository.'
 
 			name: CTA
 

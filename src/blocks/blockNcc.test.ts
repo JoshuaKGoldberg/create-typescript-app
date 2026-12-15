@@ -1,9 +1,11 @@
 import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, it, test } from "vitest";
 
+import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
 import { blockGitignore } from "./blockGitignore.ts";
 import { blockNcc } from "./blockNcc.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
+import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { optionsBase } from "./options.fakes.ts";
 
 describe(blockNcc, () => {
@@ -91,7 +93,7 @@ describe(blockNcc, () => {
 			              },
 			              {
 			                "run": "# Verify dist/ is up to date
-			changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts' ':!*.d.ts.map')
+			changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts')
 			if [ -n "$changes" ]; then
 			  echo "$changes"
 			  echo "::error::dist/ is out of date. Run 'pnpm build:release', then commit the files listed above. Files marked !! are gitignored and need 'git add --force'."
@@ -123,7 +125,6 @@ describe(blockNcc, () => {
 			      "props": {
 			        "ignores": [
 			          "/dist/**/*.d.ts",
-			          "/dist/**/*.d.ts.map",
 			          "/lib",
 			        ],
 			      },
@@ -133,7 +134,7 @@ describe(blockNcc, () => {
 			      "props": {
 			        "properties": {
 			          "devDependencies": {
-			            "@vercel/ncc": "^0.38.3",
+			            "@vercel/ncc": "0.45.0",
 			          },
 			          "files": [
 			            "lib/",
@@ -141,6 +142,7 @@ describe(blockNcc, () => {
 			          "scripts": {
 			            "build": "tsc --project tsconfig.build.json",
 			            "build:release": "rm -rf dist && ncc build src/index.ts -o dist",
+			            "tsc": "tsc --noEmit",
 			          },
 			        },
 			      },
@@ -275,7 +277,7 @@ describe(blockNcc, () => {
 			              },
 			              {
 			                "run": "# Verify dist/ is up to date
-			changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts' ':!*.d.ts.map')
+			changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts')
 			if [ -n "$changes" ]; then
 			  echo "$changes"
 			  echo "::error::dist/ is out of date. Run 'pnpm build:release', then commit the files listed above. Files marked !! are gitignored and need 'git add --force'."
@@ -307,7 +309,6 @@ describe(blockNcc, () => {
 			      "props": {
 			        "ignores": [
 			          "/dist/**/*.d.ts",
-			          "/dist/**/*.d.ts.map",
 			          "/lib",
 			        ],
 			      },
@@ -317,7 +318,7 @@ describe(blockNcc, () => {
 			      "props": {
 			        "properties": {
 			          "devDependencies": {
-			            "@vercel/ncc": "^0.38.3",
+			            "@vercel/ncc": "0.45.0",
 			          },
 			          "files": [
 			            "lib/",
@@ -325,6 +326,7 @@ describe(blockNcc, () => {
 			          "scripts": {
 			            "build": "tsc --project tsconfig.build.json",
 			            "build:release": "rm -rf dist && ncc build src/action/index.ts -o dist",
+			            "tsc": "tsc --noEmit",
 			          },
 			        },
 			      },
@@ -388,7 +390,7 @@ describe(blockNcc, () => {
 				  "props": {
 				    "properties": {
 				      "devDependencies": {
-				        "@vercel/ncc": "^0.38.3",
+				        "@vercel/ncc": "0.45.0",
 				      },
 				      "files": [
 				        "lib/",
@@ -396,11 +398,83 @@ describe(blockNcc, () => {
 				      "scripts": {
 				        "build": "tsc --project tsconfig.custom.json",
 				        "build:release": "rm -rf dist && ncc build src/index.ts -o dist",
+				        "tsc": "tsc --noEmit",
 				      },
 				    },
 				  },
 				}
 			`);
+	});
+
+	test("with a tsc addon", () => {
+		const creation = testBlock(blockNcc, {
+			options: optionsBase,
+			props: {
+				tsc: "tsc --noEmit --project tsconfig.custom.json",
+			},
+		});
+
+		expect(
+			creation.extensions?.find(({ block }) => block === blockPackageJson),
+		).toMatchObject({
+			props: {
+				properties: {
+					scripts: { tsc: "tsc --noEmit --project tsconfig.custom.json" },
+				},
+			},
+		});
+	});
+
+	test("with a rebuildDistWorkflow prop", () => {
+		const creation = testBlock(blockNcc, {
+			options: optionsBase,
+			props: {
+				rebuildDistWorkflow: "rebuild-dist.yml",
+			},
+		});
+
+		expect(
+			creation.extensions?.find(({ block }) => block === blockDevelopmentDocs),
+		).toMatchInlineSnapshot(`
+			{
+			  "block": "[Block Development Docs]",
+			  "props": {
+			    "sections": {
+			      "Building": {
+			        "contents": "
+			Run [TypeScript](https://typescriptlang.org) locally to type check and build source files from \`src/\` into output files in \`lib/\`:
+
+			\`\`\`shell
+			pnpm build
+			\`\`\`
+
+			Add \`--watch\` to run the builder in a watch mode that rebuilds changed files into \`lib/\` as you save them:
+
+			\`\`\`shell
+			pnpm build --watch
+			\`\`\`
+			",
+			        "innerSections": [
+			          {
+			            "contents": "
+			Run [\`@vercel/ncc\`](https://github.com/vercel/ncc) to clear and recreate an output \`dist/\` to be used in production.
+
+			\`\`\`shell
+			pnpm build:release
+			\`\`\`
+
+			CI fails if the committed \`dist/\` doesn't match what \`pnpm build:release\` produces, not counting \`.d.ts\` files.
+			If that happens, run \`pnpm build:release\` and commit the changed files under \`dist/\`.
+			On Renovate branches, the [Rebuild Dist workflow](./workflows/rebuild-dist.yml) runs \`pnpm build:release\` and pushes any \`dist/\` changes so dependency updates can still merge.
+					",
+			            "heading": "Building for Release",
+			          },
+			        ],
+			      },
+			    },
+			  },
+			}
+		`);
 	});
 
 	test("setup mode", () => {
@@ -412,29 +486,30 @@ describe(blockNcc, () => {
 		expect(
 			creation.extensions?.filter(({ block }) => block === blockPackageJson),
 		).toMatchInlineSnapshot(`
-				[
-				  {
-				    "block": "[Block Package JSON]",
-				    "props": {
-				      "properties": {
-				        "devDependencies": {
-				          "@vercel/ncc": "^0.38.3",
-				        },
-				        "exports": {
-				          ".": "./lib/index.js",
-				        },
-				        "files": [
-				          "lib/",
-				        ],
-				        "scripts": {
-				          "build": "tsc --project tsconfig.build.json",
-				          "build:release": "rm -rf dist && ncc build src/index.ts -o dist",
-				        },
-				      },
-				    },
-				  },
-				]
-			`);
+			[
+			  {
+			    "block": "[Block Package JSON]",
+			    "props": {
+			      "properties": {
+			        "devDependencies": {
+			          "@vercel/ncc": "0.45.0",
+			        },
+			        "exports": {
+			          ".": "./lib/index.js",
+			        },
+			        "files": [
+			          "lib/",
+			        ],
+			        "scripts": {
+			          "build": "tsc --project tsconfig.build.json",
+			          "build:release": "rm -rf dist && ncc build src/index.ts -o dist",
+			          "tsc": "tsc --noEmit",
+			        },
+			      },
+			    },
+			  },
+			]
+		`);
 	});
 
 	test("transition mode", () => {
@@ -451,18 +526,33 @@ describe(blockNcc, () => {
 				    "props": {
 				      "ignores": [
 				        "/dist/**/*.d.ts",
-				        "/dist/**/*.d.ts.map",
 				        "/lib",
 				      ],
 				      "removals": [
 				        "/dist",
 				        "dist",
 				        "dist/",
+				        "/dist/**/*.d.ts.map",
 				      ],
 				    },
 				  },
 				]
 			`);
+		expect(
+			creation.extensions?.filter(({ block }) => block === blockRemoveFiles),
+		).toMatchInlineSnapshot(`
+			[
+			  {
+			    "block": "[Block Remove Files]",
+			    "props": {
+			      "files": [
+			        "dist/**/*.d.ts",
+			        "dist/**/*.d.ts.map",
+			      ],
+			    },
+			  },
+			]
+		`);
 	});
 
 	describe("intake", () => {
@@ -569,6 +659,52 @@ describe(blockNcc, () => {
 			expect(actual).toEqual({ build: "tsc --project tsconfig.build.json" });
 		});
 
+		it("returns a rebuildDistWorkflow when a rebuild-dist workflow exists", () => {
+			const actual = testIntake(blockNcc, {
+				files: {
+					".github": {
+						workflows: {
+							"rebuild-dist.yml": ["name: Rebuild Dist"],
+						},
+					},
+				},
+				options: optionsBase,
+			});
+
+			expect(actual).toEqual({ rebuildDistWorkflow: "rebuild-dist.yml" });
+		});
+
+		it("returns an undefined rebuildDistWorkflow when no rebuild-dist workflow exists", () => {
+			const actual = testIntake(blockNcc, {
+				files: {
+					".github": {
+						workflows: {
+							"ci.yaml": ["name: CI"],
+						},
+					},
+				},
+				options: optionsBase,
+			});
+
+			expect(actual).toEqual({ rebuildDistWorkflow: undefined });
+		});
+
+		it("returns an undefined build when options.packageData contains a bare tsc build script", () => {
+			const actual = testIntake(blockNcc, {
+				files: {},
+				options: {
+					...optionsBase,
+					packageData: {
+						scripts: {
+							build: "tsc",
+						},
+					},
+				},
+			});
+
+			expect(actual).toEqual({ build: undefined });
+		});
+
 		it("returns an undefined build when options.packageData contains a non-tsc build script", () => {
 			const actual = testIntake(blockNcc, {
 				files: {},
@@ -583,6 +719,40 @@ describe(blockNcc, () => {
 			});
 
 			expect(actual).toEqual({ build: undefined });
+		});
+
+		it("returns a tsc when options.packageData contains a tsc script with its own settings", () => {
+			const actual = testIntake(blockNcc, {
+				files: {},
+				options: {
+					...optionsBase,
+					packageData: {
+						scripts: {
+							tsc: "tsc --noEmit --project tsconfig.custom.json",
+						},
+					},
+				},
+			});
+
+			expect(actual).toEqual({
+				tsc: "tsc --noEmit --project tsconfig.custom.json",
+			});
+		});
+
+		it("returns an undefined tsc when options.packageData contains a bare tsc script", () => {
+			const actual = testIntake(blockNcc, {
+				files: {},
+				options: {
+					...optionsBase,
+					packageData: {
+						scripts: {
+							tsc: "tsc",
+						},
+					},
+				},
+			});
+
+			expect(actual).toEqual({ tsc: undefined });
 		});
 	});
 });

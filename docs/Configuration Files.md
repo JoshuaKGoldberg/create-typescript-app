@@ -11,6 +11,23 @@ Bingo configuration files are generally used for describing complex options that
 > `create-typescript-app` defaults `options` to their values in an existing repository.
 > You most likely only need to use `refinements` to specify changes that can't be inferred.
 
+Configuration files can also be written in TypeScript as `create-typescript-app.config.ts`.
+`createConfig` returns a `CreateTypeScriptAppConfig`, which you can import if you'd like to explicitly annotate the config:
+
+```ts
+// create-typescript-app.config.ts
+import {
+	createConfig,
+	type CreateTypeScriptAppConfig,
+} from "create-typescript-app";
+
+const config: CreateTypeScriptAppConfig = createConfig({
+	// ...
+});
+
+export default config;
+```
+
 ## `options`
 
 Any type-safe options the template has declared.

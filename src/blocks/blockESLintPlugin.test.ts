@@ -55,7 +55,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -64,14 +64,10 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
-			            "source": {
-			              "packageName": "eslint-plugin-eslint-plugin",
-			              "version": "6.4.0",
-			            },
+			            "source": "eslint-plugin-eslint-plugin",
 			            "specifier": "eslintPlugin",
 			          },
 			        ],
@@ -135,12 +131,11 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "^8.29.0",
+			            "@typescript-eslint/utils": "8.73.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.29.1",
+			            "@typescript-eslint/rule-tester": "8.73.0",
 			            "eslint-doc-generator": "2.1.0",
-			            "eslint-plugin-eslint-plugin": "6.4.0",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -184,15 +179,22 @@ describe(blockESLintPlugin, () => {
 			      ],
 			      "phase": 2,
 			    },
-			    {
-			      "commands": [
-			        "pnpm eslint-doc-generator --init-rule-docs",
-			      ],
-			      "phase": 3,
-			    },
 			  ],
 			}
 		`);
+	});
+
+	test("without options.repository", () => {
+		const creation = testBlock(blockESLintPlugin, {
+			options: {
+				...optionsBase,
+				repository: undefined as unknown as string,
+			},
+		});
+
+		expect(Object.keys(creation.files ?? {})).toEqual([
+			".eslint-doc-generatorrc.js",
+		]);
 	});
 
 	test("with options.type set to commonjs", () => {
@@ -248,7 +250,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,mjs,ts}",
@@ -257,14 +259,10 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.mjs",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
-			            "source": {
-			              "packageName": "eslint-plugin-eslint-plugin",
-			              "version": "6.4.0",
-			            },
+			            "source": "eslint-plugin-eslint-plugin",
 			            "specifier": "eslintPlugin",
 			          },
 			        ],
@@ -328,12 +326,11 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "^8.29.0",
+			            "@typescript-eslint/utils": "8.73.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.29.1",
+			            "@typescript-eslint/rule-tester": "8.73.0",
 			            "eslint-doc-generator": "2.1.0",
-			            "eslint-plugin-eslint-plugin": "6.4.0",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -377,15 +374,25 @@ describe(blockESLintPlugin, () => {
 			      ],
 			      "phase": 2,
 			    },
-			    {
-			      "commands": [
-			        "pnpm eslint-doc-generator --init-rule-docs",
-			      ],
-			      "phase": 3,
-			    },
 			  ],
 			}
 		`);
+	});
+
+	test("setup mode with commonjs type", () => {
+		const creation = testBlock(blockESLintPlugin, {
+			mode: "setup",
+			options: {
+				...optionsBase,
+				type: "commonjs",
+			},
+		});
+
+		expect(creation.files?.src).toMatchObject({
+			"index.ts": expect.stringContaining(
+				"// @ts-expect-error -- tsdown builds to ES modules, which have import.meta\nconst require = Module.createRequire(import.meta.url);",
+			) as string,
+		});
 	});
 
 	test("setup mode", () => {
@@ -439,7 +446,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -448,14 +455,10 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
-			            "source": {
-			              "packageName": "eslint-plugin-eslint-plugin",
-			              "version": "6.4.0",
-			            },
+			            "source": "eslint-plugin-eslint-plugin",
 			            "specifier": "eslintPlugin",
 			          },
 			        ],
@@ -519,12 +522,11 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "^8.29.0",
+			            "@typescript-eslint/utils": "8.73.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.29.1",
+			            "@typescript-eslint/rule-tester": "8.73.0",
 			            "eslint-doc-generator": "2.1.0",
-			            "eslint-plugin-eslint-plugin": "6.4.0",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -571,7 +573,7 @@ describe(blockESLintPlugin, () => {
 				// \`import\`ing here would bypass the TSConfig's \`"rootDir": "src"\`
 				require("../package.json") as typeof import("../package.json");
 
-			export const plugin = {
+			const plugin = {
 				configs: {
 					get recommended() {
 						return recommended;
@@ -586,7 +588,7 @@ describe(blockESLintPlugin, () => {
 					"test-repository": plugin,
 				},
 				rules: Object.fromEntries(
-					Object.keys(rules).map((rule) => [\`test-repository/\${rule}\`, "error"]),
+					Object.keys(rules).map((rule) => [\`test-repository/\${rule}\`, "error" as const]),
 				),
 			};
 
@@ -620,7 +622,7 @@ describe(blockESLintPlugin, () => {
 			",
 			        "enums.ts": "import { createRule } from "../utils.ts";
 
-			export const rule = createRule({
+			export const rule = createRule<[], "enum">({
 				create(context) {
 					return {
 						TSEnumDeclaration(node) {
@@ -631,7 +633,6 @@ describe(blockESLintPlugin, () => {
 						},
 					};
 				},
-				defaultOptions: [],
 				meta: {
 					docs: {
 						description: "Avoid using TypeScript's enums.",
@@ -687,6 +688,18 @@ describe(blockESLintPlugin, () => {
 			  ],
 			}
 		`);
+	});
+
+	test("transition mode", () => {
+		const creation = testBlock(blockESLintPlugin, {
+			mode: "transition",
+			options: optionsBase,
+		});
+
+		expect(creation.scripts).toEqual([
+			{ commands: ["pnpm build"], phase: 2 },
+			{ commands: ["pnpm eslint-doc-generator"], phase: 3 },
+		]);
 	});
 
 	test("props", () => {
@@ -745,7 +758,7 @@ describe(blockESLintPlugin, () => {
 			        "extensions": [
 			          {
 			            "extends": [
-			              "eslintPlugin.configs["flat/recommended"]",
+			              "eslintPlugin.configs.recommended",
 			            ],
 			            "files": [
 			              "**/*.{js,ts}",
@@ -754,14 +767,10 @@ describe(blockESLintPlugin, () => {
 			        ],
 			        "ignores": [
 			          ".eslint-doc-generatorrc.js",
-			          "docs/rules/*/*.ts",
 			        ],
 			        "imports": [
 			          {
-			            "source": {
-			              "packageName": "eslint-plugin-eslint-plugin",
-			              "version": "6.4.0",
-			            },
+			            "source": "eslint-plugin-eslint-plugin",
 			            "specifier": "eslintPlugin",
 			          },
 			        ],
@@ -825,12 +834,11 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "^8.29.0",
+			            "@typescript-eslint/utils": "8.73.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.29.1",
+			            "@typescript-eslint/rule-tester": "8.73.0",
 			            "eslint-doc-generator": "2.1.0",
-			            "eslint-plugin-eslint-plugin": "6.4.0",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -877,12 +885,6 @@ describe(blockESLintPlugin, () => {
 			        "pnpm build",
 			      ],
 			      "phase": 2,
-			    },
-			    {
-			      "commands": [
-			        "pnpm eslint-doc-generator --init-rule-docs",
-			      ],
-			      "phase": 3,
 			    },
 			  ],
 			}

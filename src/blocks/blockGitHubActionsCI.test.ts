@@ -1,4 +1,4 @@
-import { testBlock } from "bingo-stratum-testers";
+import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, test } from "vitest";
 
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
@@ -31,8 +31,8 @@ describe(blockGitHubActionsCI, () => {
 
 			runs:
 			  steps:
-			    - uses: pnpm/action-setup@v4
-			    - uses: actions/setup-node@v4
+			    - uses: pnpm/action-setup@v6
+			    - uses: actions/setup-node@v7
 			      with:
 			        cache: pnpm
 			        node-version: lts/*
@@ -137,8 +137,8 @@ describe(blockGitHubActionsCI, () => {
 
 			runs:
 			  steps:
-			    - uses: pnpm/action-setup@v4
-			    - uses: actions/setup-node@v4
+			    - uses: pnpm/action-setup@v6
+			    - uses: actions/setup-node@v7
 			      with:
 			        cache: pnpm
 			        node-version: lts/*
@@ -238,6 +238,23 @@ describe(blockGitHubActionsCI, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Renovate]",
+			      "props": {
+			        "packageRules": [
+			          {
+			            "description": "The Engines Check job's Node.js version is the minimum from engines.node.",
+			            "enabled": false,
+			            "matchDepNames": [
+			              "node",
+			            ],
+			            "matchFileNames": [
+			              ".github/workflows/ci.yaml",
+			            ],
+			          },
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -250,8 +267,8 @@ describe(blockGitHubActionsCI, () => {
 
 			runs:
 			  steps:
-			    - uses: pnpm/action-setup@v4
-			    - uses: actions/setup-node@v4
+			    - uses: pnpm/action-setup@v6
+			    - uses: actions/setup-node@v7
 			      with:
 			        cache: pnpm
 			        node-version: lts/*
@@ -274,11 +291,11 @@ describe(blockGitHubActionsCI, () => {
 			    name: Engines Check
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
-			      - uses: actions/setup-node@v4
+			      - uses: actions/setup-node@v7
 			        with:
 			          cache: pnpm
 			          node-version: 20.12.0
@@ -288,7 +305,7 @@ describe(blockGitHubActionsCI, () => {
 			    name: Validate
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
@@ -403,6 +420,23 @@ describe(blockGitHubActionsCI, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Renovate]",
+			      "props": {
+			        "packageRules": [
+			          {
+			            "description": "The Engines Check job's Node.js version is the minimum from engines.node.",
+			            "enabled": false,
+			            "matchDepNames": [
+			              "node",
+			            ],
+			            "matchFileNames": [
+			              ".github/workflows/ci.yaml",
+			            ],
+			          },
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -415,8 +449,8 @@ describe(blockGitHubActionsCI, () => {
 
 			runs:
 			  steps:
-			    - uses: pnpm/action-setup@v4
-			    - uses: actions/setup-node@v4
+			    - uses: pnpm/action-setup@v6
+			    - uses: actions/setup-node@v7
 			      with:
 			        cache: pnpm
 			        node-version: lts/*
@@ -441,7 +475,7 @@ describe(blockGitHubActionsCI, () => {
 			      contents: read
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: '0'
 			          persist-credentials: false
@@ -454,7 +488,7 @@ describe(blockGitHubActionsCI, () => {
 			    name: CI
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
@@ -464,11 +498,11 @@ describe(blockGitHubActionsCI, () => {
 			    name: Engines Check
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
-			      - uses: actions/setup-node@v4
+			      - uses: actions/setup-node@v7
 			        with:
 			          cache: pnpm
 			          node-version: 20.12.0
@@ -591,6 +625,23 @@ describe(blockGitHubActionsCI, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Renovate]",
+			      "props": {
+			        "packageRules": [
+			          {
+			            "description": "The Engines Check job's Node.js version is the minimum from engines.node.",
+			            "enabled": false,
+			            "matchDepNames": [
+			              "node",
+			            ],
+			            "matchFileNames": [
+			              ".github/workflows/ci.yaml",
+			            ],
+			          },
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -603,8 +654,8 @@ describe(blockGitHubActionsCI, () => {
 
 			runs:
 			  steps:
-			    - uses: pnpm/action-setup@v4
-			    - uses: actions/setup-node@v4
+			    - uses: pnpm/action-setup@v6
+			    - uses: actions/setup-node@v7
 			      with:
 			        cache: pnpm
 			        node-version: lts/*
@@ -627,7 +678,7 @@ describe(blockGitHubActionsCI, () => {
 			    name: Action
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: '0'
 			          persist-credentials: false
@@ -638,7 +689,7 @@ describe(blockGitHubActionsCI, () => {
 			    name: CI
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
@@ -655,11 +706,11 @@ describe(blockGitHubActionsCI, () => {
 			    name: Engines Check
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
-			      - uses: actions/setup-node@v4
+			      - uses: actions/setup-node@v7
 			        with:
 			          cache: pnpm
 			          node-version: 20.12.0
@@ -669,7 +720,7 @@ describe(blockGitHubActionsCI, () => {
 			    name: Test
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          persist-credentials: false
 			      - uses: ./.github/actions/prepare
@@ -767,7 +818,159 @@ describe(blockGitHubActionsCI, () => {
 			      ],
 			    },
 			  },
+			  {
+			    "block": "[Block Renovate]",
+			    "props": {
+			      "packageRules": [
+			        {
+			          "description": "The Engines Check job's Node.js version is the minimum from engines.node.",
+			          "enabled": false,
+			          "matchDepNames": [
+			            "node",
+			          ],
+			          "matchFileNames": [
+			            ".github/workflows/ci.yaml",
+			          ],
+			        },
+			      ],
+			    },
+			  },
 			]
 		`);
+	});
+
+	test("with an existing matrix job", () => {
+		const creation = testBlock(blockGitHubActionsCI, {
+			options: {
+				...optionsBase,
+				workflowsVersions: {
+					"actions/checkout": { v7: { hash: "abc123" } },
+				},
+			},
+			props: {
+				existingMatrixJobs: {
+					other: {
+						name: "Other",
+						steps: [{ run: "pnpm other" }],
+						strategy: { matrix: { os: ["ubuntu-latest"] } },
+					},
+					test: {
+						name: "Test (${{ matrix.os }})",
+						"runs-on": "${{ matrix.os }}",
+						steps: [
+							{ uses: "actions/checkout@abc123" },
+							{ run: "pnpm build" },
+							{ run: "pnpm run test" },
+						],
+						strategy: {
+							"fail-fast": false,
+							matrix: { os: ["ubuntu-latest", "windows-latest"] },
+						},
+					},
+				},
+				jobs: [
+					{ name: "Lint", steps: [{ run: "pnpm lint" }] },
+					{ name: "Test", steps: [{ run: "pnpm run test --coverage" }] },
+				],
+			},
+		});
+
+		expect(creation.extensions?.[0]).toMatchInlineSnapshot(`
+			{
+			  "block": "[Block Repository Branch Ruleset]",
+			  "props": {
+			    "requiredStatusChecks": [
+			      "CI",
+			      "Engines Check",
+			      "Test (ubuntu-latest)",
+			      "Test (windows-latest)",
+			    ],
+			  },
+			}
+		`);
+		expect(creation.files).toMatchObject({
+			".github": {
+				workflows: {
+					"ci.yaml": [
+						expect.stringContaining(`
+  test:
+    name: Test (\${{ matrix.os }})
+    runs-on: \${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@abc123 # v7
+      - run: pnpm build
+      - run: pnpm run test
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+`),
+						expect.anything(),
+					],
+				},
+			},
+		});
+	});
+
+	describe("intake", () => {
+		test.each([
+			["no ci.yaml", undefined],
+			["an empty ci.yaml", ""],
+			["no jobs", "name: CI"],
+			[
+				"no matrix jobs",
+				"jobs: { test: { name: Test, steps: [{ run: pnpm test }] } }",
+			],
+		])("returns undefined with %s", (_, contents) => {
+			const actual = testIntake(blockGitHubActionsCI, {
+				files: {
+					".github": {
+						workflows: contents === undefined ? {} : { "ci.yaml": [contents] },
+					},
+				},
+			});
+
+			expect(actual).toBeUndefined();
+		});
+
+		test("returns only matrix jobs when there are any", () => {
+			const actual = testIntake(blockGitHubActionsCI, {
+				files: {
+					".github": {
+						workflows: {
+							"ci.yaml": [
+								`jobs:
+  lint:
+    name: Lint
+    steps:
+      - run: pnpm lint
+  test:
+    name: Test (\${{ matrix.os }})
+    runs-on: \${{ matrix.os }}
+    steps:
+      - run: pnpm test
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+`,
+							],
+						},
+					},
+				},
+			});
+
+			expect(actual).toEqual({
+				existingMatrixJobs: {
+					test: {
+						name: "Test (${{ matrix.os }})",
+						"runs-on": "${{ matrix.os }}",
+						steps: [{ run: "pnpm test" }],
+						strategy: { matrix: { os: ["ubuntu-latest", "windows-latest"] } },
+					},
+				},
+			});
+		});
 	});
 });

@@ -4,7 +4,15 @@ import { base } from "../base.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { zActionStep } from "./actions/steps.ts";
 import { blockRemoveFiles } from "./blockRemoveFiles.ts";
+import { blockRenovate } from "./blockRenovate.ts";
 import { blockRepositoryBranchRuleset } from "./blockRepositoryBranchRuleset.ts";
+import {
+	getMatrixJobCheckNames,
+	MatrixJob,
+	withVersionComments,
+	zMatrixJob,
+} from "./ci/matrixJobs.ts";
+import { createJobName } from "./files/createJobName.ts";
 import {
 	createMultiWorkflowFile,
 	zMultiWorkflowJobPermissions,
@@ -13,13 +21,30 @@ import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { formatYaml } from "./files/formatYaml.ts";
 import { groupParallelJobs } from "./files/groupParallelJobs.ts";
 import { withPreviously } from "./files/withPreviously.ts";
+import { intakeFileAsYaml } from "./intake/intakeFileAsYaml.ts";
 
 export const blockGitHubActionsCI = base.createBlock({
 	about: {
 		name: "GitHub Actions CI",
 	},
+	intake({ files }) {
+		const { data } = z
+			.object({ jobs: z.record(z.string(), z.unknown()) })
+			.safeParse(intakeFileAsYaml(files, [".github", "workflows", "ci.yaml"]));
+
+		const existingMatrixJobs = Object.entries(data?.jobs ?? {}).flatMap(
+			([id, job]): [string, MatrixJob][] => {
+				const matrixJob = zMatrixJob.safeParse(job).data;
+				return matrixJob ? [[id, matrixJob]] : [];
+			},
+		);
+
+		return existingMatrixJobs.length
+			? { existingMatrixJobs: Object.fromEntries(existingMatrixJobs) }
+			: undefined;
+	},
 	produce({ options, props }) {
-		const { jobs } = props;
+		const { existingMatrixJobs, jobs } = props;
 		const minimumNodeVersion = options.node.minimum
 			.replace(/^\D*/u, "")
 			.split(/[^\d.]/u)[0];
@@ -33,8 +58,9 @@ export const blockGitHubActionsCI = base.createBlock({
 						{
 							uses: resolveUses(
 								"actions/setup-node",
-								"v4",
+								"v7",
 								options.workflowsVersions,
+								"949feb2413d6458794dcd2491c4babbbce0c15c1",
 							),
 							with: {
 								cache: "pnpm",
@@ -46,18 +72,58 @@ export const blockGitHubActionsCI = base.createBlock({
 				},
 			].toSorted((a, b) => a.name.localeCompare(b.name));
 		const ciJobs =
-			jobsWithEnginesCheck && groupParallelJobs(jobsWithEnginesCheck);
+			jobsWithEnginesCheck &&
+			groupParallelJobs(
+				jobsWithEnginesCheck.filter(
+					(job) => !(createJobName(job.name) in existingMatrixJobs),
+				),
+			);
+		const ciMatrixJobs = Object.fromEntries(
+			(jobsWithEnginesCheck ?? []).flatMap((job) => {
+				const id = createJobName(job.name);
+				return id in existingMatrixJobs
+					? [
+							[
+								id,
+								withVersionComments(
+									existingMatrixJobs[id],
+									options.workflowsVersions,
+								),
+							],
+						]
+					: [];
+			}),
+		);
 		const prReviewLabelsUses = resolveUses(
 			"JoshuaKGoldberg/pr-review-labels-action",
 			"v0.1.0",
 			options.workflowsVersions,
+			"fee8e8b7d88399731e77a567973876c50a054e6d",
 		);
 
 		return {
 			extensions: [
 				blockRepositoryBranchRuleset({
-					requiredStatusChecks: ciJobs?.map((job) => job.name),
+					requiredStatusChecks: ciJobs && [
+						...ciJobs.map((job) => job.name),
+						...Object.values(ciMatrixJobs).flatMap(getMatrixJobCheckNames),
+					],
 				}),
+				...(ciJobs
+					? [
+							blockRenovate({
+								packageRules: [
+									{
+										description:
+											"The Engines Check job's Node.js version is the minimum from engines.node.",
+										enabled: false,
+										matchDepNames: ["node"],
+										matchFileNames: [".github/workflows/ci.yaml"],
+									},
+								],
+							}),
+						]
+					: []),
 			],
 			files: {
 				".github": {
@@ -72,15 +138,17 @@ export const blockGitHubActionsCI = base.createBlock({
 											{
 												uses: resolveUses(
 													"pnpm/action-setup",
-													"v4",
+													"v6",
 													options.workflowsVersions,
+													"73e46992e05b19abd31f2f3c20e0e7370d762115",
 												),
 											},
 											{
 												uses: resolveUses(
 													"actions/setup-node",
-													"v4",
+													"v7",
 													options.workflowsVersions,
+													"949feb2413d6458794dcd2491c4babbbce0c15c1",
 												),
 												with: {
 													cache: "pnpm",
@@ -104,6 +172,7 @@ export const blockGitHubActionsCI = base.createBlock({
 							ciJobs &&
 								createMultiWorkflowFile({
 									jobs: ciJobs,
+									matrixJobs: ciMatrixJobs,
 									name: "CI",
 									workflowsVersions: options.workflowsVersions,
 								}),
@@ -145,6 +214,7 @@ export const blockGitHubActionsCI = base.createBlock({
 		};
 	},
 	props: {
+		existingMatrixJobs: z.record(z.string(), zMatrixJob).default({}),
 		jobs: z
 			.array(
 				z.object({

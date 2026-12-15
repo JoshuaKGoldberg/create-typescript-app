@@ -4,11 +4,11 @@ export function mergeAllExtensions(...extensions: Extension[]) {
 	const entries: Record<string, Extension> = {};
 
 	for (const extension of extensions) {
-		const filesKey = JSON.stringify(extension.files);
+		const key = JSON.stringify([extension.files, extension.ignores ?? []]);
 
-		entries[filesKey] =
-			filesKey in entries
-				? mergeExtensions(entries[filesKey], extension, extension.files)
+		entries[key] =
+			key in entries
+				? mergeExtensions(entries[key], extension, extension.files)
 				: extension;
 	}
 
@@ -25,6 +25,7 @@ function mergeExtensions(
 			new Set([...(a.extends ?? []), ...(b.extends ?? [])]),
 		).sort(),
 		files,
+		ignores: a.ignores ?? b.ignores,
 		languageOptions: (a.languageOptions ?? b.languageOptions) && {
 			...(a.languageOptions ?? {}),
 			...(b.languageOptions ?? {}),

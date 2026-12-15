@@ -12,6 +12,21 @@ describe(blockAllContributors, () => {
 			{
 			  "extensions": [
 			    {
+			      "block": "[Block Contributing Docs]",
+			      "props": {
+			        "postMergeRecognition": "Once your PR is merged, if you haven't yet been added to the [_Contributors_ table in the README.md](../README.md#contributors) for its [type of contribution](https://allcontributors.org/docs/en/emoji-key "Allcontributors emoji key"), you should be soon.
+			Please do ping the maintainer who merged your PR if that doesn't happen within 24 hours - it was likely an oversight on our end!",
+			      },
+			    },
+			    {
+			      "block": "[Block CSpell]",
+			      "props": {
+			        "ignorePaths": [
+			          ".all-contributorsrc",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Prettier]",
 			      "props": {
 			        "ignores": [
@@ -24,7 +39,7 @@ describe(blockAllContributors, () => {
 			      "props": {
 			        "badges": [
 			          {
-			            "alt": "👪 All Contributors: undefined",
+			            "alt": "👪 All Contributors: 0",
 			            "comments": {
 			              "after": "
 			<!-- ALL-CONTRIBUTORS-BADGE:END -->
@@ -34,10 +49,27 @@ describe(blockAllContributors, () => {
 				",
 			            },
 			            "href": "#contributors",
-			            "src": "https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-undefined-21bb42.svg",
+			            "src": "https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-0-21bb42.svg",
 			          },
 			        ],
-			        "sections": undefined,
+			        "sections": [
+			          "## Contributors
+
+			<!-- spellchecker: disable -->
+			<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+			<!-- prettier-ignore-start -->
+			<table>
+			  <tbody>
+			    <tr>
+			    </tr>
+			  </tbody>
+			</table>
+
+			<!-- prettier-ignore-end -->
+
+			<!-- ALL-CONTRIBUTORS-LIST:END -->
+			<!-- spellchecker: enable -->",
+			        ],
 			      },
 			    },
 			  ],
@@ -54,7 +86,8 @@ describe(blockAllContributors, () => {
 			  "projectName": "test-repository",
 			  "projectOwner": "test-owner",
 			  "repoType": "github"
-			}",
+			}
+			",
 			    ".github": {
 			      "workflows": {
 			        "contributors.yaml": [
@@ -120,6 +153,21 @@ describe(blockAllContributors, () => {
 			{
 			  "extensions": [
 			    {
+			      "block": "[Block Contributing Docs]",
+			      "props": {
+			        "postMergeRecognition": "Once your PR is merged, if you haven't yet been added to the [_Contributors_ table in the README.md](../README.md#contributors) for its [type of contribution](https://allcontributors.org/docs/en/emoji-key "Allcontributors emoji key"), you should be soon.
+			Please do ping the maintainer who merged your PR if that doesn't happen within 24 hours - it was likely an oversight on our end!",
+			      },
+			    },
+			    {
+			      "block": "[Block CSpell]",
+			      "props": {
+			        "ignorePaths": [
+			          ".all-contributorsrc",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Prettier]",
 			      "props": {
 			        "ignores": [
@@ -154,7 +202,7 @@ describe(blockAllContributors, () => {
 			<table>
 			  <tbody>
 			    <tr>
-			      <td align="center" valign="top" width="14.28%"><a href="http://www.joshuakgoldberg.com"><img src="https://avatars.githubusercontent.com/u/3335181?v=4?s=100" width="100px;" alt="Josh Goldberg"/><br /><sub><b>Josh Goldberg</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/test-repository/issues?q=author%3AJoshuaKGoldberg" title="Bug reports">🐛</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Code">💻</a> <a href="#design-JoshuaKGoldberg" title="Design">🎨</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Documentation">📖</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Tests">⚠️</a> <a href="#tool-JoshuaKGoldberg" title="Tools">🔧</a> <a href="#content-JoshuaKGoldberg" title="Content">🖋</a> <a href="#ideas-JoshuaKGoldberg" title="Ideas, Planning, & Feedback">🤔</a> <a href="#infra-JoshuaKGoldberg" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="#maintenance-JoshuaKGoldberg" title="Maintenance">🚧</a> <a href="#projectManagement-JoshuaKGoldberg" title="Project Management">📆</a></td>
+			      <td align="center" valign="top" width="14.28%"><a href="http://www.joshuakgoldberg.com"><img src="https://avatars.githubusercontent.com/u/3335181?v=4&size=100" width="100px" height="100px" alt="Josh Goldberg"/><br /><sub><b>Josh Goldberg</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/test-repository/issues?q=author%3AJoshuaKGoldberg" title="Bug reports">🐛</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Code">💻</a> <a href="#design-JoshuaKGoldberg" title="Design">🎨</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Documentation">📖</a> <a href="https://github.com/JoshuaKGoldberg/test-repository/commits?author=JoshuaKGoldberg" title="Tests">⚠️</a> <a href="#tool-JoshuaKGoldberg" title="Tools">🔧</a> <a href="#content-JoshuaKGoldberg" title="Content">🖋</a> <a href="#ideas-JoshuaKGoldberg" title="Ideas, Planning, & Feedback">🤔</a> <a href="#infra-JoshuaKGoldberg" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="#maintenance-JoshuaKGoldberg" title="Maintenance">🚧</a> <a href="#projectManagement-JoshuaKGoldberg" title="Project Management">📆</a></td>
 			    </tr>
 			  </tbody>
 			</table>
@@ -200,7 +248,8 @@ describe(blockAllContributors, () => {
 			  "projectName": "test-repository",
 			  "projectOwner": "JoshuaKGoldberg",
 			  "repoType": "github"
-			}",
+			}
+			",
 			    ".github": {
 			      "workflows": {
 			        "contributors.yaml": [
@@ -258,6 +307,21 @@ describe(blockAllContributors, () => {
 			{
 			  "extensions": [
 			    {
+			      "block": "[Block Contributing Docs]",
+			      "props": {
+			        "postMergeRecognition": "Once your PR is merged, if you haven't yet been added to the [_Contributors_ table in the README.md](../README.md#contributors) for its [type of contribution](https://allcontributors.org/docs/en/emoji-key "Allcontributors emoji key"), you should be soon.
+			Please do ping the maintainer who merged your PR if that doesn't happen within 24 hours - it was likely an oversight on our end!",
+			      },
+			    },
+			    {
+			      "block": "[Block CSpell]",
+			      "props": {
+			        "ignorePaths": [
+			          ".all-contributorsrc",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Prettier]",
 			      "props": {
 			        "ignores": [
@@ -292,7 +356,7 @@ describe(blockAllContributors, () => {
 			<table>
 			  <tbody>
 			    <tr>
-			      <td align="center" valign="top" width="14.28%"><a href="http://www.example.com"><img src="https://avatars.githubusercontent.com/u/3335181?v=4?s=100" width="100px;" alt="Other"/><br /><sub><b>Other</b></sub></a><br /><a href="https://github.com/test-owner/test-repository/issues?q=author%3Aother" title="Bug reports">🐛</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Code">💻</a> <a href="#design-other" title="Design">🎨</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Documentation">📖</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Tests">⚠️</a> <a href="#tool-other" title="Tools">🔧</a></td>
+			      <td align="center" valign="top" width="14.28%"><a href="http://www.example.com"><img src="https://avatars.githubusercontent.com/u/3335181?v=4&size=100" width="100px" height="100px" alt="Other"/><br /><sub><b>Other</b></sub></a><br /><a href="https://github.com/test-owner/test-repository/issues?q=author%3Aother" title="Bug reports">🐛</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Code">💻</a> <a href="#design-other" title="Design">🎨</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Documentation">📖</a> <a href="https://github.com/test-owner/test-repository/commits?author=other" title="Tests">⚠️</a> <a href="#tool-other" title="Tools">🔧</a></td>
 			    </tr>
 			  </tbody>
 			</table>
@@ -333,7 +397,8 @@ describe(blockAllContributors, () => {
 			  "projectName": "test-repository",
 			  "projectOwner": "test-owner",
 			  "repoType": "github"
-			}",
+			}
+			",
 			    ".github": {
 			      "workflows": {
 			        "contributors.yaml": [
@@ -414,6 +479,79 @@ describe(blockAllContributors, () => {
 				},
 			],
 		});
+	});
+
+	it.each([
+		[
+			"https://avatars.githubusercontent.com/u/1?v=4",
+			"https://avatars.githubusercontent.com/u/1?v=4&size=100",
+		],
+		["https://example.com/a.png", "https://example.com/a.png?size=100"],
+		["/a.png", "/a.png"],
+	])("prints avatar URL %s as %s", (avatarUrl, expected) => {
+		const creation = testBlock(blockAllContributors, {
+			options: {
+				...optionsBase,
+				contributors: [
+					{
+						avatar_url: avatarUrl,
+						contributions: ["code"],
+						login: "other",
+						name: "Other",
+						profile: "http://www.example.com",
+					},
+				],
+			},
+		});
+
+		expect(creation.extensions).toContainEqual(
+			expect.objectContaining({
+				props: expect.objectContaining({
+					sections: [
+						expect.stringContaining(
+							`<img src="${expected}" width="100px" height="100px" alt="Other"/>`,
+						),
+					],
+				}) as unknown,
+			}),
+		);
+	});
+
+	it("sorts contributors by name or login, ignoring case and accents", () => {
+		const creation = testBlock(blockAllContributors, {
+			options: {
+				...optionsBase,
+				contributors: [
+					{ login: "z-login", name: "Zed" },
+					{ login: "e-login", name: "Éva" },
+					{ login: "c-login", name: "" },
+					{ login: "b-login", name: "bea" },
+					{ login: "f-login", name: "Fay" },
+					{ login: "a-login", name: "Abe" },
+				].map((contributor) => ({
+					...contributor,
+					avatar_url: `https://example.com/${contributor.login}`,
+					contributions: ["code"],
+					profile: `https://example.com/${contributor.login}/profile`,
+				})),
+			},
+		});
+
+		const logins = Array.from(
+			JSON.stringify(creation.extensions).matchAll(
+				/example\.com\/([a-z]-login)\/profile/g,
+			),
+			([, login]) => login,
+		);
+
+		expect(logins).toEqual([
+			"a-login",
+			"b-login",
+			"c-login",
+			"e-login",
+			"f-login",
+			"z-login",
+		]);
 	});
 
 	it("marks its workflow as previously a .yml file", () => {

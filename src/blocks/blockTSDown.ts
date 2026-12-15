@@ -1,10 +1,12 @@
-import { IntakeDirectory } from "bingo-fs";
 import removeUndefinedObjects from "remove-undefined-objects";
+import sortKeys from "sort-keys";
 import { z } from "zod";
+import { PackageJson } from "zod-package-json";
 
 import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
+import { blockCSpell } from "./blockCSpell.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
 import { blockESLint } from "./blockESLint.ts";
 import { blockGitHubActionsCI } from "./blockGitHubActionsCI.ts";
@@ -15,9 +17,11 @@ import { blockReleaseIt } from "./blockReleaseIt.ts";
 import { blockRemoveDependencies } from "./blockRemoveDependencies.ts";
 import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
+import { blockVitest } from "./blockVitest.ts";
 import { withPreviously } from "./files/withPreviously.ts";
-import { intakeFileAsJson } from "./intake/intakeFileAsJson.ts";
-import { intakeFileDefineConfig } from "./intake/intakeFileDefineConfig.ts";
+import { intakeBinOnly } from "./intake/intakeBinOnly.ts";
+import { intakeFileTSDown } from "./intake/intakeFileTSDown.ts";
+import { intakeReferencedEntries } from "./intake/intakeReferencedEntries.ts";
 import { CommandPhase } from "./phases.ts";
 
 const zEntry = z.array(z.string());
@@ -25,24 +29,6 @@ const zProperties = z.record(z.string(), z.unknown());
 
 // The base entry is re-added in produce; src/**/*.ts was the unbundled default
 const defaultEntries = new Set(["src/**/*.ts", "src/index.ts"]);
-
-function hasJsEntryPoint(files: IntakeDirectory) {
-	const packageData = intakeFileAsJson(files, ["package.json"]);
-	const exports = packageData?.exports;
-	const entryPoint =
-		typeof exports === "string"
-			? exports
-			: ((exports as Record<string, unknown> | undefined)?.["."] ??
-				packageData?.main);
-
-	return typeof entryPoint === "string"
-		? entryPoint.endsWith(".js")
-		: entryPoint === undefined;
-}
-
-function isEsmOnly(format: unknown) {
-	return format === undefined || format === "esm";
-}
 
 function isLegacyOutDir(outDir: unknown) {
 	return (
@@ -56,37 +42,43 @@ export const blockTSDown = base.createBlock({
 		name: "TSDown",
 	},
 	intake({ files }) {
-		const rawData =
-			intakeFileDefineConfig(files, ["tsdown.config.ts"]) ??
-			intakeFileDefineConfig(files, ["tsup.config.ts"]);
+		const rawData = intakeFileTSDown(files);
 		if (!rawData) {
 			return undefined;
 		}
 
 		const { entry: rawEntry, ...rest } = rawData;
+		const entries = zEntry.safeParse(rawEntry).data;
 
 		return {
-			entry: zEntry
-				.safeParse(rawEntry)
-				// Exclusion globs only applied to the old src/**/*.ts default entry
-				.data?.filter(
-					(entry) => !defaultEntries.has(entry) && !entry.startsWith("!"),
-				),
+			...(intakeBinOnly(files) && { binOnly: true }),
+			entry:
+				entries &&
+				Array.from(
+					new Set([
+						...entries,
+						...(entries.includes("src/**/*.ts")
+							? intakeReferencedEntries(files, rest.outDir)
+							: []),
+					]),
+				)
+					// Exclusion globs only applied to the old src/**/*.ts default entry
+					.filter(
+						(entry) => !defaultEntries.has(entry) && !entry.startsWith("!"),
+					),
 			properties: removeUndefinedObjects({
 				...zProperties.safeParse(rest).data,
 
 				// In case of a tsup.config.ts migrated to tsdown.config.ts
 				bundle: undefined,
 				clean: rest.clean === false ? false : undefined,
-				fixedExtension:
-					rest.fixedExtension ??
-					(isEsmOnly(rest.format) && hasJsEntryPoint(files)
-						? false
-						: undefined),
 				format: rest.format === "esm" ? undefined : rest.format,
 
 				// lib was the default before build output moved to tsdown's dist
 				outDir: isLegacyOutDir(rest.outDir) ? undefined : rest.outDir,
+
+				// Published packages shouldn't ship source maps (#1909)
+				sourcemap: undefined,
 
 				// Owned by the base bundle option, which is read from this file
 				unbundle: undefined,
@@ -94,7 +86,19 @@ export const blockTSDown = base.createBlock({
 		};
 	},
 	produce({ options, props }) {
-		const { entry, exports, main, properties, runInCI } = props;
+		const {
+			binOnly,
+			browser,
+			entry,
+			exports,
+			main,
+			properties,
+			runInCI,
+			subpaths,
+		} = props;
+
+		const configFileName =
+			options.type === "commonjs" ? "tsdown.config.mts" : "tsdown.config.ts";
 
 		return {
 			extensions: [
@@ -145,8 +149,9 @@ pnpm build --watch
 				}),
 				blockPackageJson({
 					properties: {
+						...(browser && { browser }),
 						devDependencies: getPackageDependencies("tsdown"),
-						...(exports && { exports: { ".": exports } }),
+						...(exports && { exports: { ".": exports, ...subpaths } }),
 						files: ["dist/"],
 						...(main && { main }),
 						scripts: {
@@ -164,20 +169,26 @@ pnpm build --watch
 				}),
 			],
 			files: {
-				"tsdown.config.ts": withPreviously(
+				[configFileName]: withPreviously(
 					formatFile(
-						"tsdown.config.ts",
+						configFileName,
 						`import { defineConfig } from "tsdown";
 
-export default defineConfig(${JSON.stringify({
-							// unbundle still only builds modules reachable from entries
-							entry: Array.from(new Set(["src/index.ts", ...entry])),
-							...(options.bundle ? {} : { unbundle: true }),
-							...properties,
-						})});
+export default defineConfig(${JSON.stringify(
+							sortKeys({
+								// unbundle still only builds modules reachable from entries
+								entry: binOnly
+									? entry
+									: Array.from(new Set(["src/index.ts", ...entry])),
+								...(options.bundle ? {} : { unbundle: true }),
+								...properties,
+							}),
+						)});
 `,
 					),
-					["tsup.config.ts"],
+					options.type === "commonjs"
+						? ["tsdown.config.ts", "tsup.config.ts"]
+						: ["tsup.config.ts"],
 				),
 			},
 			scripts: options.bin
@@ -191,15 +202,25 @@ export default defineConfig(${JSON.stringify({
 		};
 	},
 	props: {
+		binOnly: z.boolean().optional(),
+		browser: PackageJson.shape.browser,
 		entry: zEntry.default([]),
-		exports: z.string().optional(),
+		exports: z.union([z.string(), zProperties]).optional(),
 		main: z.string().optional(),
 		properties: zProperties.default({}),
 		runInCI: z.array(z.string()).default([]),
+		subpaths: zProperties.optional(),
 	},
 	transition() {
 		return {
 			extensions: [
+				blockCSpell({
+					ignorePathRemovals: ["lib"],
+					wordRemovals: ["tsup"],
+				}),
+				blockESLint({
+					ignoreRemovals: ["lib"],
+				}),
 				blockGitignore({
 					removals: ["/lib", "dist/", "lib/"],
 				}),
@@ -212,6 +233,7 @@ export default defineConfig(${JSON.stringify({
 						"@babel/core",
 						"@babel/preset-typescript",
 						"babel",
+						"tsup",
 					],
 				}),
 				blockRemoveFiles({
@@ -225,6 +247,9 @@ export default defineConfig(${JSON.stringify({
 				}),
 				blockRemoveWorkflows({
 					workflows: ["build", "tsup"],
+				}),
+				blockVitest({
+					excludeRemovals: ["lib"],
 				}),
 			],
 		};

@@ -2,6 +2,7 @@ import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, it, test } from "vitest";
 
 import { blockNextJs } from "./blockNextJs.ts";
+import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
 import { optionsBase } from "./options.fakes.ts";
 
 describe(blockNextJs, () => {
@@ -84,10 +85,7 @@ describe(blockNextJs, () => {
 			        ],
 			        "imports": [
 			          {
-			            "source": {
-			              "packageName": "@next/eslint-plugin-next",
-			              "version": "^16.4.0",
-			            },
+			            "source": "@next/eslint-plugin-next",
 			            "specifier": "next",
 			          },
 			        ],
@@ -134,13 +132,13 @@ describe(blockNextJs, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "next": "^16.4.0",
-			            "react": "^19.3.0",
-			            "react-dom": "^19.3.0",
+			            "next": "16.4.0",
+			            "react": "19.3.0",
+			            "react-dom": "19.3.0",
 			          },
 			          "devDependencies": {
-			            "@types/react": "^19.3.0",
-			            "@types/react-dom": "^19.3.0",
+			            "@types/react": "19.3.0",
+			            "@types/react-dom": "19.3.0",
 			          },
 			          "private": true,
 			          "scripts": {
@@ -302,6 +300,9 @@ describe(blockNextJs, () => {
 			options: optionsBase,
 		});
 
+		expect(creation.extensions).toContainEqual(
+			blockRemoveWorkflows({ workflows: ["build"] }),
+		);
 		expect(creation.files).toEqual({
 			"next.config.ts": expect.anything(),
 		});

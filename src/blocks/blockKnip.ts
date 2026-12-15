@@ -1,3 +1,4 @@
+import { IntakeDirectory } from "bingo-fs";
 import removeUndefinedObjects from "remove-undefined-objects";
 import { z } from "zod";
 
@@ -16,6 +17,8 @@ import { intakeFileExportObject } from "./intake/intakeFileExportObject.ts";
 
 const zStringArray = z.array(z.string());
 
+const zIgnoreIssues = z.record(z.string(), zStringArray);
+
 export const blockKnip = base.createBlock({
 	about: {
 		name: "Knip",
@@ -23,21 +26,26 @@ export const blockKnip = base.createBlock({
 	intake({ files }) {
 		const knipJson =
 			intakeFileExportObject(files, ["knip.config.ts"]) ??
-			intakeFileAsJson(files, ["knip.json"]);
+			intakeFileAsJson(files, ["knip.json"]) ??
+			intakeFileAsJson(files, ["knip.jsonc"]);
 		if (!knipJson) {
 			return undefined;
 		}
 
 		return removeUndefinedObjects({
-			entry: zStringArray.safeParse(knipJson.entry).data,
+			entry: removeRedundantIndexEntry(
+				files,
+				zStringArray.safeParse(knipJson.entry).data,
+			),
 			ignore: zStringArray.safeParse(knipJson.ignore).data,
 			ignoreDependencies: zStringArray.safeParse(knipJson.ignoreDependencies)
 				.data,
+			ignoreIssues: zIgnoreIssues.safeParse(knipJson.ignoreIssues).data,
 			project: zStringArray.safeParse(knipJson.project).data,
 		});
 	},
 	produce({ props }) {
-		const { entry, ignore, ignoreDependencies, project } = props;
+		const { entry, ignore, ignoreDependencies, ignoreIssues, project } = props;
 		return {
 			extensions: [
 				blockDevelopmentDocs({
@@ -94,6 +102,7 @@ export default ${JSON.stringify({
 								interface: true,
 								type: true,
 							},
+							ignoreIssues,
 							project: project && dedupeProductionPatterns(project).sort(),
 							treatConfigHintsAsErrors: true,
 						})} satisfies KnipConfig;`,
@@ -107,6 +116,7 @@ export default ${JSON.stringify({
 		entry: zStringArray.optional(),
 		ignore: zStringArray.optional(),
 		ignoreDependencies: zStringArray.optional(),
+		ignoreIssues: zIgnoreIssues.optional(),
 		project: zStringArray.optional(),
 	},
 	transition() {
@@ -134,4 +144,32 @@ function dedupeProductionPatterns(patterns: string[]) {
 	const unique = new Set(patterns);
 
 	return Array.from(unique).filter((pattern) => !unique.has(`${pattern}!`));
+}
+
+function hasBuiltIndexEntryPoint(files: IntakeDirectory) {
+	const packageData = intakeFileAsJson(files, ["package.json"]);
+	const exports = packageData?.exports;
+	const entryPoint =
+		typeof exports === "string"
+			? exports
+			: ((exports as Record<string, unknown> | undefined)?.["."] ??
+				packageData?.main);
+
+	return (
+		typeof entryPoint === "string" &&
+		/^(?:\.\/)?(?:dist|lib)\/index\.js$/u.test(entryPoint)
+	);
+}
+
+function removeRedundantIndexEntry(
+	files: IntakeDirectory,
+	entry: string[] | undefined,
+) {
+	if (!entry?.includes("src/index.ts") || !hasBuiltIndexEntryPoint(files)) {
+		return entry;
+	}
+
+	const filtered = entry.filter((pattern) => pattern !== "src/index.ts");
+
+	return filtered.length ? filtered : undefined;
 }

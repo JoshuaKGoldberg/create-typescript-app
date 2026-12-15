@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { base } from "../base.ts";
+import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
@@ -11,24 +12,40 @@ import { blockGitignore } from "./blockGitignore.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockPrettier } from "./blockPrettier.ts";
 import { blockReleaseIt } from "./blockReleaseIt.ts";
+import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockTypeScript } from "./blockTypeScript.ts";
 import { blockVitest } from "./blockVitest.ts";
+import { intakeFile } from "./intake/intakeFile.ts";
 
 export const blockNcc = base.createBlock({
 	about: {
 		name: "ncc",
 	},
-	intake({ options }) {
+	intake({ files, options }) {
 		const scripts = options.packageData?.scripts;
 
 		return {
 			// Existing tsc builds may use their own settings, such as a tsconfig.build.json
-			build: scripts?.build?.match(/^tsc\b/) ? scripts.build : undefined,
+			// A bare tsc has none, so it'd build test files with the generated tsconfig.json
+			build: scripts?.build?.match(/^tsc\s+\S/) ? scripts.build : undefined,
 			entry: scripts?.["build:release"]?.match(/ncc build (.+) -o dist/)?.[1],
+			// Some repositories have their own workflow to rebuild dist/ on Renovate branches
+			rebuildDistWorkflow: ["rebuild-dist.yaml", "rebuild-dist.yml"].find(
+				(fileName) => intakeFile(files, [".github", "workflows", fileName]),
+			),
+			tsc: scripts?.tsc === "tsc" ? undefined : scripts?.tsc,
 		};
 	},
 	produce({ options, props }) {
-		const { build, entry = "src/index.ts" } = props;
+		const {
+			build,
+			entry = "src/index.ts",
+			rebuildDistWorkflow,
+			tsc = "tsc --noEmit",
+		} = props;
+		const renovateDist = rebuildDistWorkflow
+			? `On Renovate branches, the [Rebuild Dist workflow](./workflows/${rebuildDistWorkflow}) runs \`pnpm build:release\` and pushes any \`dist/\` changes so dependency updates can still merge.`
+			: `Renovate PRs that update bundled dependencies need the same: rebuild and commit \`dist/\` on their branch before they can merge.`;
 
 		return {
 			extensions: [
@@ -62,7 +79,7 @@ pnpm build:release
 
 CI fails if the committed \`dist/\` doesn't match what \`pnpm build:release\` produces, not counting \`.d.ts\` files.
 If that happens, run \`pnpm build:release\` and commit the changed files under \`dist/\`.
-Renovate PRs that update bundled dependencies need the same: rebuild and commit \`dist/\` on their branch before they can merge.
+${renovateDist}
 		`,
 									heading: "Building for Release",
 								},
@@ -85,7 +102,7 @@ Renovate PRs that update bundled dependencies need the same: rebuild and commit 
 								{ run: "pnpm build:release" },
 								{
 									run: `# Verify dist/ is up to date
-changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts' ':!*.d.ts.map')
+changes=$(git status --porcelain --untracked-files=all --ignored -- dist ':!*.d.ts')
 if [ -n "$changes" ]; then
   echo "$changes"
   echo "::error::dist/ is out of date. Run 'pnpm build:release', then commit the files listed above. Files marked !! are gitignored and need 'git add --force'."
@@ -109,17 +126,16 @@ fi
 					},
 				}),
 				blockGitignore({
-					ignores: ["/dist/**/*.d.ts", "/dist/**/*.d.ts.map", "/lib"],
+					ignores: ["/dist/**/*.d.ts", "/lib"],
 				}),
 				blockPackageJson({
 					properties: {
-						devDependencies: {
-							"@vercel/ncc": "^0.38.3",
-						},
+						devDependencies: getPackageDependencies("@vercel/ncc"),
 						files: ["lib/"],
 						scripts: {
 							build: build ?? "tsc --project tsconfig.build.json",
 							"build:release": `rm -rf dist && ncc build ${entry} -o dist`,
+							tsc,
 						},
 					},
 				}),
@@ -158,6 +174,8 @@ fi
 	props: {
 		build: z.string().optional(),
 		entry: z.string().optional(),
+		rebuildDistWorkflow: z.string().optional(),
+		tsc: z.string().optional(),
 	},
 	setup() {
 		return {
@@ -175,8 +193,13 @@ fi
 		return {
 			extensions: [
 				// dist/ holds the committed ncc bundle, so it must not be ignored
+				// Declaration maps are no longer emitted, so they needn't be ignored
 				blockGitignore({
-					removals: ["/dist", "dist", "dist/"],
+					removals: ["/dist", "dist", "dist/", "/dist/**/*.d.ts.map"],
+				}),
+				// Previously committed declarations are now ignored, so they'd drift
+				blockRemoveFiles({
+					files: ["dist/**/*.d.ts", "dist/**/*.d.ts.map"],
 				}),
 			],
 		};

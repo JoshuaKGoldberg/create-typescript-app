@@ -25,9 +25,9 @@ export const blockTypeScript = base.createBlock({
 	},
 	intake({ files }) {
 		const raw = intakeFileAsJson(files, ["tsconfig.json"]);
-		const compilerOptions = CompilerOptionsSchema.safeParse(
-			raw?.compilerOptions,
-		).data;
+		const compilerOptions = withoutMapOptions(
+			CompilerOptionsSchema.safeParse(raw?.compilerOptions).data,
+		);
 		const exclude = z.array(z.string()).safeParse(raw?.exclude).data;
 		const include = z.array(z.string()).safeParse(raw?.include).data;
 		if (!compilerOptions && !exclude && !include) {
@@ -201,6 +201,10 @@ greet("Hello, world! ${options.emoji}");
 	},
 });
 
+function isEqualLib(a: unknown, b: unknown) {
+	return String(a).toLowerCase() === String(b).toLowerCase();
+}
+
 function mergeOptions(
 	...sources: (Record<string, unknown> | undefined)[]
 ): Record<string, unknown> {
@@ -215,12 +219,14 @@ function mergeOptions(
 			}
 
 			if (Array.isArray(existing) && Array.isArray(value)) {
+				const isEqual = key === "lib" ? isEqualLib : isDeepStrictEqual;
+
 				merged[key] = [
 					...(existing as unknown[]),
 					...(value as unknown[]),
 				].filter(
 					(item, index, all) =>
-						all.findIndex((other) => isDeepStrictEqual(item, other)) === index,
+						all.findIndex((other) => isEqual(item, other)) === index,
 				);
 			} else if (isPlainObject(existing) && isPlainObject(value)) {
 				merged[key] = mergeOptions(existing, value);
@@ -231,4 +237,20 @@ function mergeOptions(
 	}
 
 	return merged;
+}
+
+const mapOptions = new Set([
+	"declarationMap",
+	"inlineSourceMap",
+	"inlineSources",
+	"sourceMap",
+]);
+
+function withoutMapOptions<T extends object>(compilerOptions: T | undefined) {
+	return (
+		compilerOptions &&
+		(Object.fromEntries(
+			Object.entries(compilerOptions).filter(([key]) => !mapOptions.has(key)),
+		) as T)
+	);
 }

@@ -1,6 +1,7 @@
 import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, it, test, vi } from "vitest";
 
+import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockTSDown } from "./blockTSDown.ts";
 import { optionsBase } from "./options.fakes.ts";
 
@@ -260,9 +261,9 @@ describe(blockTSDown, () => {
 			      "import { defineConfig } from "tsdown";
 
 			export default defineConfig({
+				dts: false,
 				entry: ["src/index.ts", "src/other.ts"],
 				unbundle: true,
-				dts: false,
 			});
 			",
 			      {
@@ -275,6 +276,72 @@ describe(blockTSDown, () => {
 			  "scripts": undefined,
 			}
 		`);
+	});
+
+	test("with conditional exports", () => {
+		const creation = testBlock(blockTSDown, {
+			options: optionsBase,
+			props: {
+				exports: {
+					browser: "./dist/browser.js",
+					default: "./dist/index.js",
+				},
+			},
+		});
+
+		expect(
+			creation.extensions?.find(({ block }) => block === blockPackageJson)
+				?.props,
+		).toMatchObject({
+			properties: {
+				exports: {
+					".": {
+						browser: "./dist/browser.js",
+						default: "./dist/index.js",
+					},
+				},
+			},
+		});
+	});
+
+	test("with subpaths", () => {
+		const creation = testBlock(blockTSDown, {
+			options: optionsBase,
+			props: {
+				exports: "./dist/index.js",
+				subpaths: { "./bin/index.js": "./bin/index.js" },
+			},
+		});
+
+		expect(
+			creation.extensions?.find(({ block }) => block === blockPackageJson)
+				?.props,
+		).toMatchObject({
+			properties: {
+				exports: {
+					".": "./dist/index.js",
+					"./bin/index.js": "./bin/index.js",
+				},
+			},
+		});
+	});
+
+	test("with browser", () => {
+		const creation = testBlock(blockTSDown, {
+			options: optionsBase,
+			props: {
+				browser: "./dist/browser.js",
+			},
+		});
+
+		expect(
+			creation.extensions?.find(({ block }) => block === blockPackageJson)
+				?.props,
+		).toMatchObject({
+			properties: {
+				browser: "./dist/browser.js",
+			},
+		});
 	});
 
 	test("with an explicit outDir", () => {
@@ -293,8 +360,8 @@ describe(blockTSDown, () => {
 
 export default defineConfig({
 	entry: ["src/index.ts"],
-	unbundle: true,
 	outDir: "build",
+	unbundle: true,
 });
 `,
 				{ previously: ["tsup.config.ts"] },
@@ -317,6 +384,47 @@ export default defineConfig({
 export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 `,
 				{ previously: ["tsup.config.ts"] },
+			],
+		});
+	});
+
+	test("with binOnly", () => {
+		const creation = testBlock(blockTSDown, {
+			options: optionsBase,
+			props: {
+				binOnly: true,
+				entry: ["src/cli.ts"],
+				properties: { platform: "node" },
+			},
+		});
+
+		expect(creation.files).toEqual({
+			"tsdown.config.ts": [
+				`import { defineConfig } from "tsdown";
+
+export default defineConfig({
+	entry: ["src/cli.ts"],
+	platform: "node",
+	unbundle: true,
+});
+`,
+				{ previously: ["tsup.config.ts"] },
+			],
+		});
+	});
+
+	test("with options.type set to commonjs", () => {
+		const creation = testBlock(blockTSDown, {
+			options: { ...optionsBase, type: "commonjs" },
+		});
+
+		expect(creation.files).toEqual({
+			"tsdown.config.mts": [
+				`import { defineConfig } from "tsdown";
+
+export default defineConfig({ entry: ["src/index.ts"], unbundle: true });
+`,
+				{ previously: ["tsdown.config.ts", "tsup.config.ts"] },
 			],
 		});
 	});
@@ -356,6 +464,9 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			      "block": "[Block ESLint]",
 			      "props": {
 			        "beforeLint": "Note that you'll need to run \`pnpm build\` before \`pnpm lint\` so that lint rules which check the file system can pick up on any built files.",
+			        "ignoreRemovals": [
+			          "lib",
+			        ],
 			      },
 			    },
 			    {
@@ -431,6 +542,17 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			      },
 			    },
 			    {
+			      "block": "[Block CSpell]",
+			      "props": {
+			        "ignorePathRemovals": [
+			          "lib",
+			        ],
+			        "wordRemovals": [
+			          "tsup",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Remove Dependencies]",
 			      "props": {
 			        "dependencies": [
@@ -438,6 +560,7 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			          "@babel/core",
 			          "@babel/preset-typescript",
 			          "babel",
+			          "tsup",
 			        ],
 			      },
 			    },
@@ -459,6 +582,14 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			        "workflows": [
 			          "build",
 			          "tsup",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Vitest]",
+			      "props": {
+			        "excludeRemovals": [
+			          "lib",
 			        ],
 			      },
 			    },
@@ -521,6 +652,33 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			expect(actual).toEqual({ entry, properties: { fixedExtension: false } });
 		});
 
+		it("returns entry when tsdown.config.mts contains entry", () => {
+			const entry = ["src/other.ts"];
+
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"tsdown.config.mts": [`defineConfig(${JSON.stringify({ entry })})`],
+				},
+			});
+
+			expect(actual).toEqual({ entry, properties: { fixedExtension: false } });
+		});
+
+		it("drops sourcemap when tsup.config.ts contains it", () => {
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"tsup.config.ts": [
+						`defineConfig(${JSON.stringify({ entry: ["src/other.ts"], sourcemap: true })})`,
+					],
+				},
+			});
+
+			expect(actual).toEqual({
+				entry: ["src/other.ts"],
+				properties: { fixedExtension: false },
+			});
+		});
+
 		it("drops exclusion globs from entry when tsdown.config.ts contains them", () => {
 			const actual = testIntake(blockTSDown, {
 				files: {
@@ -533,6 +691,170 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 			expect(actual).toEqual({
 				entry: ["src/other.ts"],
 				properties: { fixedExtension: false },
+			});
+		});
+
+		describe("files the old src/**/*.ts entry built", () => {
+			const legacyConfig = `defineConfig(${JSON.stringify({
+				bundle: false,
+				entry: ["src/**/*.ts", "!src/**/*.test.*"],
+				outDir: "lib",
+			})})`;
+
+			it("adds a source file imported by a bin file from the build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						bin: {
+							"index.js": [
+								`#!/usr/bin/env node\nimport { cli } from "../lib/cli.js";\n\nawait cli(process.argv.slice(2));\n`,
+							],
+						},
+						"package.json": [
+							JSON.stringify({
+								bin: { "test-repository": "./bin/index.js" },
+								main: "lib/index.js",
+							}),
+						],
+						src: {
+							"cli.ts": ["export async function cli() {}"],
+							"index.ts": ["export {};"],
+						},
+						"tsup.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual(["src/cli.ts"]);
+			});
+
+			it("adds a nested source file imported by a bin file", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						bin: {
+							"index.js": [
+								`import { githubCli } from "../lib/cli/githubCli.js";`,
+							],
+						},
+						"package.json": [JSON.stringify({ bin: "bin/index.js" })],
+						src: {
+							cli: { "githubCli.ts": ["export {};"] },
+							"index.ts": ["export {};"],
+						},
+						"tsup.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual(["src/cli/githubCli.ts"]);
+			});
+
+			it("adds source files for package.json exports conditions and browser", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [
+							JSON.stringify({
+								browser: "./lib/browser.js",
+								exports: {
+									".": {
+										browser: "./lib/browser.js",
+										default: "./lib/index.js",
+										types: "./lib/index.d.ts",
+									},
+									"./package.json": "./package.json",
+								},
+								main: "lib/index.js",
+							}),
+						],
+						src: {
+							"browser.ts": ["export {};"],
+							"index.ts": ["export {};"],
+						},
+						"tsdown.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual(["src/browser.ts"]);
+			});
+
+			it("adds a source file for a bin inside the build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "lib/cli.js" })],
+						src: {
+							"cli.ts": ["export {};"],
+							"index.ts": ["export {};"],
+						},
+						"tsup.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual(["src/cli.ts"]);
+			});
+
+			it("uses the build output directory from the config", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						bin: {
+							"index.js": [
+								`import "../build/cli.js";\nimport "../lib/other.js";`,
+							],
+						},
+						"package.json": [JSON.stringify({ bin: "bin/index.js" })],
+						src: {
+							"cli.ts": ["export {};"],
+							"other.ts": ["export {};"],
+						},
+						"tsdown.config.ts": [
+							`defineConfig(${JSON.stringify({ entry: ["src/**/*.ts"], outDir: "build" })})`,
+						],
+					},
+				});
+
+				expect(actual?.entry).toEqual(["src/cli.ts"]);
+			});
+
+			it("skips referenced output files without a source file", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						bin: { "index.js": [`import "../lib/missing.js";`] },
+						"package.json": [JSON.stringify({ bin: "bin/index.js" })],
+						src: { "index.ts": ["export {};"] },
+						"tsup.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual([]);
+			});
+
+			it("skips a bin file that does not exist", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "bin/index.js" })],
+						src: {
+							"cli.ts": ["export {};"],
+							"index.ts": ["export {};"],
+						},
+						"tsup.config.ts": [legacyConfig],
+					},
+				});
+
+				expect(actual?.entry).toEqual([]);
+			});
+
+			it("does not add referenced files when the config did not use src/**/*.ts", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						bin: { "index.js": [`import "../dist/cli.js";`] },
+						"package.json": [JSON.stringify({ bin: "bin/index.js" })],
+						src: {
+							"cli.ts": ["export {};"],
+							"index.ts": ["export {};"],
+						},
+						"tsdown.config.ts": [
+							`defineConfig(${JSON.stringify({ entry: ["src/index.ts"] })})`,
+						],
+					},
+				});
+
+				expect(actual?.entry).toEqual([]);
 			});
 		});
 
@@ -614,6 +936,50 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 				});
 			},
 		);
+		it("returns binOnly when package.json only has a bin and src/index.ts does not exist", () => {
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"package.json": [
+						JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+					],
+					src: {
+						"cli.ts": ["export {};"],
+					},
+					"tsdown.config.ts": [
+						`defineConfig(${JSON.stringify({ entry: ["src/cli.ts"], platform: "node" })})`,
+					],
+				},
+			});
+
+			expect(actual).toEqual({
+				binOnly: true,
+				entry: ["src/cli.ts"],
+				properties: { platform: "node" },
+			});
+		});
+
+		it("does not return binOnly when package.json only has a bin and src/index.ts exists", () => {
+			const actual = testIntake(blockTSDown, {
+				files: {
+					"package.json": [
+						JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+					],
+					src: {
+						"cli.ts": ["export {};"],
+						"index.ts": ["export {};"],
+					},
+					"tsdown.config.ts": [
+						`defineConfig(${JSON.stringify({ entry: ["src/cli.ts"] })})`,
+					],
+				},
+			});
+
+			expect(actual).toEqual({
+				entry: ["src/cli.ts"],
+				properties: { fixedExtension: false },
+			});
+		});
+
 		describe("fixedExtension", () => {
 			const config = `defineConfig(${JSON.stringify({ entry: ["src/index.ts"] })})`;
 
@@ -626,6 +992,54 @@ export default defineConfig({ entry: ["src/index.ts", "src/other.ts"] });
 				});
 
 				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is pinned to false when the config omits it and package.json only has a built .js bin", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "./dist/cli.js" })],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is pinned to false when the config omits it and package.json only has a bin outside the build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "./bin/index.mjs" })],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ fixedExtension: false });
+			});
+
+			it("is left alone when package.json only has a built .mjs bin", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [
+							JSON.stringify({ bin: { "test-cli": "./dist/cli.mjs" } }),
+						],
+						"tsdown.config.ts": [config],
+					},
+				});
+
+				expect(actual?.properties).toBeUndefined();
+			});
+
+			it("is left alone when package.json only has a .mjs bin in the config's build output", () => {
+				const actual = testIntake(blockTSDown, {
+					files: {
+						"package.json": [JSON.stringify({ bin: "build/cli.mjs" })],
+						"tsdown.config.ts": [
+							`defineConfig(${JSON.stringify({ outDir: "./build/" })})`,
+						],
+					},
+				});
+
+				expect(actual?.properties).toEqual({ outDir: "./build/" });
 			});
 
 			it("is pinned to false when the config omits it and package.json main is a .js file", () => {

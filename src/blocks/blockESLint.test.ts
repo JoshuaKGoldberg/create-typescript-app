@@ -291,6 +291,7 @@ describe(blockESLint, () => {
 			          ".eslintrc*",
 			          ".eslintignore",
 			          "eslint.config.{cjs,js,mjs}",
+			          "tsconfig.eslint.json",
 			        ],
 			      },
 			    },
@@ -470,6 +471,7 @@ describe(blockESLint, () => {
 			          ".eslintrc*",
 			          ".eslintignore",
 			          "eslint.config.{cjs,js,mjs}",
+			          "tsconfig.eslint.json",
 			        ],
 			      },
 			    },
@@ -499,7 +501,7 @@ describe(blockESLint, () => {
 						tseslint.configs.strictTypeChecked,
 						tseslint.configs.stylisticTypeChecked,
 					],
-					files: ["**/*.{js,mjs,ts}"],
+					files: ["**/*.{js,mjs,mts,ts}"],
 					languageOptions: {
 						parserOptions: {
 							projectService: { allowDefaultProject: ["*.config.*s"] },
@@ -880,6 +882,19 @@ describe(blockESLint, () => {
 				globalIgnores(["dist", "node_modules", "pnpm-lock.yaml"], "Global Ignores"),
 				{ linterOptions: { reportUnusedDisableDirectives: "error" } },
 				{
+					extends: [
+						eslint.configs.recommended,
+						tseslint.configs.strictTypeChecked,
+						tseslint.configs.stylisticTypeChecked,
+					],
+					files: ["**/*.{js,ts}"],
+					languageOptions: {
+						parserOptions: {
+							projectService: { allowDefaultProject: ["*.config.*s"] },
+						},
+					},
+				},
+				{
 					extends: [],
 					files: ["**/*.js"],
 					rules: {
@@ -892,19 +907,6 @@ describe(blockESLint, () => {
 						// Standalone comment
 						b: "error",
 						e: "error",
-					},
-				},
-				{
-					extends: [
-						eslint.configs.recommended,
-						tseslint.configs.strictTypeChecked,
-						tseslint.configs.stylisticTypeChecked,
-					],
-					files: ["**/*.{js,ts}"],
-					languageOptions: {
-						parserOptions: {
-							projectService: { allowDefaultProject: ["*.config.*s"] },
-						},
 					},
 				},
 			);
@@ -1058,6 +1060,19 @@ describe(blockESLint, () => {
 				globalIgnores(["dist", "node_modules", "pnpm-lock.yaml"], "Global Ignores"),
 				{ linterOptions: { reportUnusedDisableDirectives: "error" } },
 				{
+					extends: [
+						eslint.configs.recommended,
+						tseslint.configs.strictTypeChecked,
+						tseslint.configs.stylisticTypeChecked,
+					],
+					files: ["**/*.{js,ts}"],
+					languageOptions: {
+						parserOptions: {
+							projectService: { allowDefaultProject: ["*.config.*s"] },
+						},
+					},
+				},
+				{
 					files: ["**/*.js"],
 					rules: {
 						// One line
@@ -1071,19 +1086,6 @@ describe(blockESLint, () => {
 						// three lines
 						// three lines
 						a: "error",
-					},
-				},
-				{
-					extends: [
-						eslint.configs.recommended,
-						tseslint.configs.strictTypeChecked,
-						tseslint.configs.stylisticTypeChecked,
-					],
-					files: ["**/*.{js,ts}"],
-					languageOptions: {
-						parserOptions: {
-							projectService: { allowDefaultProject: ["*.config.*s"] },
-						},
 					},
 				},
 			);
@@ -1464,6 +1466,73 @@ describe(blockESLint, () => {
 		`);
 	});
 
+	test("with an addon extension that has ignores", () => {
+		const creation = testBlock(blockESLint, {
+			options: optionsBase,
+			props: {
+				extensions: [
+					{
+						files: ["src/core/**/*.ts"],
+						ignores: ["**/*.test.ts"],
+						rules: { "no-restricted-imports": "error" },
+					},
+					{
+						files: ["src/core/**/*.ts"],
+						rules: { "no-console": "error" },
+					},
+					{
+						files: ["src/core/**/*.ts"],
+						ignores: [],
+						rules: { "no-debugger": "error" },
+					},
+				],
+			},
+		});
+
+		expect(creation.files?.["eslint.config.ts"]).toMatchInlineSnapshot(`
+			[
+			  "import eslint from "@eslint/js";
+			import { defineConfig, globalIgnores } from "eslint/config";
+			import tseslint from "typescript-eslint";
+
+			export default defineConfig(
+				globalIgnores(["dist", "node_modules", "pnpm-lock.yaml"], "Global Ignores"),
+				{ linterOptions: { reportUnusedDisableDirectives: "error" } },
+				{
+					extends: [
+						eslint.configs.recommended,
+						tseslint.configs.strictTypeChecked,
+						tseslint.configs.stylisticTypeChecked,
+					],
+					files: ["**/*.{js,ts}"],
+					languageOptions: {
+						parserOptions: {
+							projectService: { allowDefaultProject: ["*.config.*s"] },
+						},
+					},
+				},
+				{
+					files: ["src/core/**/*.ts"],
+					ignores: ["**/*.test.ts"],
+					rules: { "no-restricted-imports": "error" },
+				},
+				{
+					extends: [],
+					files: ["src/core/**/*.ts"],
+					rules: { "no-console": "error", "no-debugger": "error" },
+				},
+			);
+			",
+			  {
+			    "previously": [
+			      "eslint.config.js",
+			      "eslint.config.mjs",
+			    ],
+			  },
+			]
+		`);
+	});
+
 	test("with a scriptFileExtensions addon", () => {
 		const creation = testBlock(blockESLint, {
 			options: optionsBase,
@@ -1545,7 +1614,7 @@ describe(blockESLint, () => {
 						tseslint.configs.strictTypeChecked,
 						tseslint.configs.stylisticTypeChecked,
 					],
-					files: ["**/*.{js,mjs,ts,tsx}"],
+					files: ["**/*.{js,mjs,mts,ts,tsx}"],
 					languageOptions: {
 						parserOptions: {
 							projectService: { allowDefaultProject: ["*.config.*s"] },
@@ -1884,6 +1953,64 @@ describe(blockESLint, () => {
 		`);
 	});
 
+	test.each([
+		["string", "bin/index.mjs"],
+		["object", { other: "bin/other.js", "test-bin": "./bin/index.mjs" }],
+	])("with an .mjs %s options.bin", (_, bin) => {
+		const creation = testBlock(blockESLint, {
+			options: { ...optionsBase, bin },
+			props: {
+				extensions: [
+					{
+						files: ["**/*.{js,ts}"],
+						rules: [{ entries: { "no-console": "error" } }],
+					},
+					{
+						files: ["**/*.{js,mjs,ts}"],
+						rules: [{ entries: { "no-debugger": "error" } }],
+					},
+				],
+			},
+		});
+
+		const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+		expect(contents.match(/files: .+/g)).toEqual([
+			'files: ["**/*.{js,mjs,ts}"],',
+		]);
+		expect(contents).toContain(
+			'rules: { "no-console": "error", "no-debugger": "error" }',
+		);
+	});
+
+	test.each(["bin/index.js", "dist/index.mjs", "./dist/index.mjs"])(
+		"with options.bin set to %s",
+		(bin) => {
+			const creation = testBlock(blockESLint, {
+				options: { ...optionsBase, bin },
+			});
+
+			const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+			expect(contents).toContain('files: ["**/*.{js,ts}"]');
+		},
+	);
+
+	test.each([
+		["string", "./bin/index.js"],
+		["object", { repo: "./bin/index.js" }],
+	])("with a ./ path in %s options.bin", (_, bin) => {
+		const creation = testBlock(blockESLint, {
+			options: { ...optionsBase, bin },
+		});
+
+		const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+		expect(contents).toContain(
+			'allowDefaultProject: ["*.config.*s", "bin/index.js"]',
+		);
+	});
+
 	test("with options.type set to commonjs", () => {
 		const creation = testBlock(blockESLint, {
 			options: {
@@ -2001,7 +2128,7 @@ describe(blockESLint, () => {
 						tseslint.configs.strictTypeChecked,
 						tseslint.configs.stylisticTypeChecked,
 					],
-					files: ["**/*.{js,mjs,ts}"],
+					files: ["**/*.{js,mjs,mts,ts}"],
 					languageOptions: {
 						parserOptions: {
 							projectService: { allowDefaultProject: ["*.config.*s"] },
@@ -2173,6 +2300,23 @@ describe(blockESLint, () => {
 			  ],
 			}
 		`);
+	});
+
+	test("with ignoreRemovals", () => {
+		const creation = testBlock(blockESLint, {
+			options: optionsBase,
+			props: {
+				ignoreRemovals: ["lib"],
+				ignores: ["coverage", "lib"],
+			},
+		});
+
+		expect(creation.files?.["eslint.config.ts"]).toEqual([
+			expect.stringContaining(
+				`["coverage", "dist", "node_modules", "pnpm-lock.yaml"],`,
+			),
+			expect.anything(),
+		]);
 	});
 
 	describe("intake", () => {

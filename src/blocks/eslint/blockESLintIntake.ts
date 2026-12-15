@@ -36,17 +36,27 @@ export function blockESLintIntake(sourceText: string) {
 		return undefined;
 	}
 
-	const rulesObject = getConfigRulesObject(configArguments.slice(1));
-	if (!rulesObject) {
+	const configObject = getConfigObject(configArguments.slice(1));
+	if (!configObject) {
 		return undefined;
 	}
 
-	const rules = collectRulesObjectGroups(sourceText, rulesObject);
+	const rules = collectRulesObjectGroups(sourceText, configObject.rules);
 	if (!rules) {
 		return undefined;
 	}
 
-	return { ignores, rules };
+	const packageJsonRules = getPackageJsonRules(configArguments.slice(1));
+	const scriptFileExtensions = getJsxExtensions(configObject.files);
+
+	return {
+		extensions: [
+			{ files: configObject.files, rules },
+			{ files: ["package.json"], rules: packageJsonRules },
+		].filter((extension) => extension.rules.length),
+		ignores,
+		...(scriptFileExtensions.length && { scriptFileExtensions }),
+	};
 
 	function areArraysEqual<T>(a: T[], b: T[]) {
 		if (a.length !== b.length) {
@@ -86,6 +96,7 @@ export function blockESLintIntake(sourceText: string) {
 	) {
 		let previousNode: TSESTree.Node | undefined;
 		let currentGroup: ExtensionRuleGroup | undefined;
+		let inStylisticGroup = false;
 		const groups: ExtensionRuleGroup[] = [];
 
 		for (const property of rulesObject.properties) {
@@ -94,11 +105,19 @@ export function blockESLintIntake(sourceText: string) {
 				property.range[0],
 			);
 			const comment =
-				precedingText.replaceAll(/\/\/ ?|\t\s*/g, "").trim() || undefined;
+				precedingText
+					.split("\n")
+					.map((line) => line.trim().replace(/^\/\/ ?/, ""))
+					.filter(Boolean)
+					.join("\n") || undefined;
 
-			// blockESLintMoreStyling's comment always gets pushed to the end.
-			if (comment === stylisticComment) {
-				break;
+			if (comment) {
+				inStylisticGroup = comment === stylisticComment;
+			}
+
+			if (inStylisticGroup) {
+				previousNode = property;
+				continue;
 			}
 
 			const rule = collectRuleFromProperty(property);
@@ -119,23 +138,25 @@ export function blockESLintIntake(sourceText: string) {
 	}
 
 	function getConfigIgnores(node: TSESTree.Node) {
+		if (
+			node.type === AST_NODE_TYPES.CallExpression &&
+			node.callee.type === AST_NODE_TYPES.Identifier &&
+			node.callee.name === "globalIgnores"
+		) {
+			return node.arguments.length > 0 && getStringLiterals(node.arguments[0]);
+		}
+
 		return (
 			node.type === AST_NODE_TYPES.ObjectExpression &&
 			node.properties.length === 1 &&
 			node.properties[0].type === AST_NODE_TYPES.Property &&
 			node.properties[0].key.type === AST_NODE_TYPES.Identifier &&
 			node.properties[0].key.name === "ignores" &&
-			node.properties[0].value.type === AST_NODE_TYPES.ArrayExpression &&
-			node.properties[0].value.elements.every(
-				(element): element is TSESTree.Literal & { value: string } =>
-					element?.type === AST_NODE_TYPES.Literal &&
-					typeof element.value === "string",
-			) &&
-			node.properties[0].value.elements.map((element) => element.value)
+			getStringLiterals(node.properties[0].value)
 		);
 	}
 
-	function getConfigRulesObject(nodes: TSESTree.Node[]) {
+	function getConfigObject(nodes: TSESTree.Node[]) {
 		const configObject = nodes.find(
 			(node): node is TSESTree.ObjectExpression =>
 				node.type === AST_NODE_TYPES.ObjectExpression &&
@@ -153,12 +174,69 @@ export function blockESLintIntake(sourceText: string) {
 			return undefined;
 		}
 
-		const rulesObject = configObject.properties[3];
-		return (
-			rulesObject.type === AST_NODE_TYPES.Property &&
-			rulesObject.value.type === AST_NODE_TYPES.ObjectExpression &&
-			rulesObject.value
+		const [, filesProperty, , rulesProperty] = configObject.properties;
+		if (
+			filesProperty.type !== AST_NODE_TYPES.Property ||
+			rulesProperty.type !== AST_NODE_TYPES.Property ||
+			rulesProperty.value.type !== AST_NODE_TYPES.ObjectExpression
+		) {
+			return undefined;
+		}
+
+		const files = getStringLiterals(filesProperty.value);
+		return files && { files, rules: rulesProperty.value };
+	}
+
+	function getJsxExtensions(files: string[]) {
+		return files
+			.flatMap(
+				(file) => /^\*\*\/\*\.\{(.+)\}$/u.exec(file)?.[1].split(",") ?? [],
+			)
+			.filter((extension) => extension === "jsx" || extension === "tsx");
+	}
+
+	function getObjectProperty(node: TSESTree.ObjectExpression, name: string) {
+		return node.properties.find(
+			(property): property is TSESTree.Property =>
+				property.type === AST_NODE_TYPES.Property &&
+				property.key.type === AST_NODE_TYPES.Identifier &&
+				property.key.name === name,
+		)?.value;
+	}
+
+	function getPackageJsonRules(nodes: TSESTree.Node[]) {
+		return nodes.flatMap((node) => {
+			if (node.type !== AST_NODE_TYPES.ObjectExpression) {
+				return [];
+			}
+
+			const files = getObjectProperty(node, "files");
+			const rules = getObjectProperty(node, "rules");
+			if (
+				!files ||
+				rules?.type !== AST_NODE_TYPES.ObjectExpression ||
+				!areArraysEqual(getStringLiterals(files) ?? [], ["package.json"])
+			) {
+				return [];
+			}
+
+			return tryCatch(() => collectRulesObjectGroups(sourceText, rules)) ?? [];
+		});
+	}
+
+	function getStringLiterals(node: TSESTree.Node) {
+		if (node.type !== AST_NODE_TYPES.ArrayExpression) {
+			return undefined;
+		}
+
+		const values = node.elements.map((element) =>
+			element?.type === AST_NODE_TYPES.Literal &&
+			typeof element.value === "string"
+				? element.value
+				: undefined,
 		);
+
+		return values.every((value) => value !== undefined) ? values : undefined;
 	}
 
 	function nodeIsConfigExport(node: TSESTree.Node): node is ConfigExport {
@@ -170,6 +248,10 @@ export function blockESLintIntake(sourceText: string) {
 	}
 
 	function nodeIsConfigFunction(node: TSESTree.Node) {
+		if (node.type === AST_NODE_TYPES.Identifier) {
+			return node.name === "defineConfig";
+		}
+
 		return (
 			node.type === AST_NODE_TYPES.MemberExpression &&
 			node.object.type === AST_NODE_TYPES.Identifier &&

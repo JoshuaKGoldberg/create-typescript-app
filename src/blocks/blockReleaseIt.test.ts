@@ -1,5 +1,5 @@
-import { testBlock } from "bingo-stratum-testers";
-import { describe, expect, test, vi } from "vitest";
+import { testBlock, testIntake } from "bingo-stratum-testers";
+import { describe, expect, it, test, vi } from "vitest";
 
 import { blockReleaseIt } from "./blockReleaseIt.ts";
 import { optionsBase } from "./options.fakes.ts";
@@ -122,7 +122,7 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
@@ -131,7 +131,7 @@ describe(blockReleaseIt, () => {
 			      - uses: ./.github/actions/prepare
 			      - env:
 			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
-			        uses: JoshuaKGoldberg/release-it-action@v0.5.7
+			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
 
 			name: Release
 
@@ -160,19 +160,7 @@ describe(blockReleaseIt, () => {
 				"plugins": {
 					"@release-it/conventional-changelog": {
 						"infile": "CHANGELOG.md",
-						"preset": "conventionalcommits",
-						"types": [
-							{ "section": "Features", "type": "feat" },
-							{ "section": "Bug Fixes", "type": "fix" },
-							{ "section": "Performance Improvements", "type": "perf" },
-							{ "hidden": true, "type": "build" },
-							{ "hidden": true, "type": "chore" },
-							{ "hidden": true, "type": "ci" },
-							{ "hidden": true, "type": "docs" },
-							{ "hidden": true, "type": "refactor" },
-							{ "hidden": true, "type": "style" },
-							{ "hidden": true, "type": "test" }
-						]
+						"preset": "conventionalcommits"
 					}
 				}
 			}
@@ -307,7 +295,7 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: actions/checkout@v4
+			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
@@ -319,7 +307,7 @@ describe(blockReleaseIt, () => {
 			      - run: two
 			      - env:
 			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
-			        uses: JoshuaKGoldberg/release-it-action@v0.5.7
+			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
 
 			name: Release
 
@@ -348,19 +336,7 @@ describe(blockReleaseIt, () => {
 				"plugins": {
 					"@release-it/conventional-changelog": {
 						"infile": "CHANGELOG.md",
-						"preset": "conventionalcommits",
-						"types": [
-							{ "section": "Features", "type": "feat" },
-							{ "section": "Bug Fixes", "type": "fix" },
-							{ "section": "Performance Improvements", "type": "perf" },
-							{ "hidden": true, "type": "build" },
-							{ "hidden": true, "type": "chore" },
-							{ "hidden": true, "type": "ci" },
-							{ "hidden": true, "type": "docs" },
-							{ "hidden": true, "type": "refactor" },
-							{ "hidden": true, "type": "style" },
-							{ "hidden": true, "type": "test" }
-						]
+						"preset": "conventionalcommits"
 					}
 				}
 			}
@@ -385,6 +361,121 @@ describe(blockReleaseIt, () => {
 				],
 				"release.yaml": [expect.any(String), { previously: ["release.yml"] }],
 			},
+		});
+	});
+
+	test("with git props", () => {
+		const creation = testBlock(blockReleaseIt, {
+			options: optionsBase,
+			props: {
+				git: {
+					getLatestTagFromAllRefs: true,
+					requireCommits: false,
+				},
+			},
+		});
+
+		expect(
+			JSON.parse(
+				(creation.files?.[".release-it.json"] as string | undefined) ?? "",
+			),
+		).toMatchObject({
+			git: {
+				commitMessage: "chore: release v${version}",
+				getLatestTagFromAllRefs: true,
+				pushArgs: ["--follow-tags", "--atomic"],
+				requireCommits: true,
+			},
+		});
+	});
+
+	test("with an uppercase options.repository", () => {
+		const creation = testBlock(blockReleaseIt, {
+			options: {
+				...optionsBase,
+				repository: "TestRepository",
+			},
+		});
+		const output = JSON.stringify(creation);
+
+		expect(output).toContain("http://npmjs.com/package/testrepository");
+		expect(output).toContain("https://img.shields.io/npm/v/testrepository?");
+		expect(output).toContain("https://www.npmjs.com/package/testrepository/v/");
+		expect(output).toContain(
+			"https://www.npmjs.com/package/testrepository/access",
+		);
+		expect(output).toContain(
+			"https://github.com/test-owner/TestRepository/releases",
+		);
+	});
+
+	test("without options.repository", () => {
+		const creation = testBlock(blockReleaseIt, {
+			options: {
+				...optionsBase,
+				repository: undefined as unknown as string,
+			},
+		});
+
+		expect(Object.keys(creation.files ?? {})).toEqual([
+			".github",
+			".release-it.json",
+		]);
+	});
+
+	describe("intake", () => {
+		it("returns undefined when .release-it.json does not exist", () => {
+			const actual = testIntake(blockReleaseIt, {
+				files: {},
+			});
+
+			expect(actual).toBeUndefined();
+		});
+
+		it("returns undefined when .release-it.json has no git options", () => {
+			const actual = testIntake(blockReleaseIt, {
+				files: {
+					".release-it.json": [JSON.stringify({ npm: { publish: false } })],
+				},
+			});
+
+			expect(actual).toBeUndefined();
+		});
+
+		it("returns undefined when .release-it.json only has git options the block sets", () => {
+			const actual = testIntake(blockReleaseIt, {
+				files: {
+					".release-it.json": [
+						JSON.stringify({
+							git: {
+								commitMessage: "chore: release v${version}",
+								pushArgs: ["--atomic", "--follow-tags"],
+								requireCommits: true,
+							},
+						}),
+					],
+				},
+			});
+
+			expect(actual).toBeUndefined();
+		});
+
+		it("returns other git options when .release-it.json has them", () => {
+			const actual = testIntake(blockReleaseIt, {
+				files: {
+					".release-it.json": [
+						JSON.stringify({
+							git: {
+								commitMessage: "chore: release v${version}",
+								getLatestTagFromAllRefs: true,
+								requireCommits: true,
+							},
+						}),
+					],
+				},
+			});
+
+			expect(actual).toEqual({ git: { getLatestTagFromAllRefs: true } });
 		});
 	});
 });

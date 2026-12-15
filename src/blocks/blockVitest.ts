@@ -25,6 +25,8 @@ const zCoverage = z.object({
 	include: z.array(z.string()).optional(),
 });
 
+const zEnv = z.record(z.string(), z.string());
+
 const zEnvironment = z.string();
 
 const zExclude = z.array(z.string());
@@ -32,6 +34,7 @@ const zExclude = z.array(z.string());
 const zTest = z
 	.object({
 		coverage: zCoverage,
+		env: z.record(z.string(), z.unknown()),
 		environment: zEnvironment,
 		exclude: zExclude,
 	})
@@ -50,6 +53,18 @@ const testFrameworkMigrations = [
 	},
 ];
 
+function intakeEnv(env: Record<string, unknown> | undefined) {
+	if (!env) {
+		return undefined;
+	}
+
+	const entries = Object.entries(env).filter(
+		(entry): entry is [string, string] => typeof entry[1] === "string",
+	);
+
+	return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
 function intakeFromConfig(files: IntakeDirectory) {
 	const rawData = intakeFileDefineConfig(files, ["vitest.config.ts"]);
 	if (typeof rawData?.test !== "object") {
@@ -63,6 +78,7 @@ function intakeFromConfig(files: IntakeDirectory) {
 
 	return {
 		coverage: parsedData.coverage,
+		env: intakeEnv(parsedData.env),
 		environment: parsedData.environment,
 		exclude: parsedData.exclude,
 	};
@@ -81,9 +97,24 @@ export const blockVitest = base.createBlock({
 		};
 	},
 	produce({ props }) {
-		const { actionSteps, coverage, environment, exclude } = props;
+		const {
+			actionSteps,
+			coverage,
+			env,
+			environment,
+			exclude,
+			excludeRemovals,
+		} = props;
+		const envEntries = Object.entries(env ?? {}).sort(([a], [b]) =>
+			a.localeCompare(b),
+		);
 		const excludeText = JSON.stringify(
-			Array.from(new Set(["node_modules", ...exclude])).sort(),
+			Array.from(new Set(["node_modules", ...exclude]))
+				.filter((entry) => !excludeRemovals.includes(entry))
+				.sort(),
+		);
+		const coverageExclude = coverage.exclude?.filter(
+			(entry) => !excludeRemovals.includes(entry),
 		);
 
 		return {
@@ -243,13 +274,18 @@ export default defineConfig({
 		clearMocks: true,
 		coverage: {
 			${
-				coverage.exclude?.length
-					? `exclude: ${JSON.stringify(coverage.exclude)},
+				coverageExclude?.length
+					? `exclude: ${JSON.stringify(coverageExclude)},
 			`
 					: ""
 			}include: ${JSON.stringify(coverage.include)},
 			reporter: ["html", "lcov"],
 		},${
+			envEntries.length
+				? `
+		env: ${JSON.stringify(Object.fromEntries(envEntries))},`
+				: ""
+		}${
 			environment
 				? `
 		environment: "${environment}",`
@@ -267,8 +303,10 @@ export default defineConfig({
 	props: {
 		actionSteps: z.array(zActionStep).default([]),
 		coverage: zCoverage.default({}),
+		env: zEnv.optional(),
 		environment: zEnvironment.optional(),
 		exclude: zExclude.default([]),
+		excludeRemovals: z.array(z.string()).default([]),
 		flags: z.array(z.string()).default([]),
 	},
 	transition({ options }) {

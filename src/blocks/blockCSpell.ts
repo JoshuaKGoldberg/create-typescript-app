@@ -14,14 +14,15 @@ import { blockVSCode } from "./blockVSCode.ts";
 import { intakeFile } from "./intake/intakeFile.ts";
 import { CommandPhase } from "./phases.ts";
 
+const defaultDictionaries = ["npm", "node", "typescript"];
+
 const filesGlob = `"**" ".github/**/*"`;
 
-const props = {
+const zProps = z.object({
+	dictionaries: z.array(z.string()).default([]),
 	ignorePaths: z.array(z.string()).default([]),
 	words: z.array(z.string()).default([]),
-};
-
-const zProps = z.object(props);
+});
 
 export const blockCSpell = base.createBlock({
 	about: {
@@ -48,11 +49,18 @@ export const blockCSpell = base.createBlock({
 		};
 	},
 	produce({ options, props }) {
-		const { ignorePaths, words } = props;
+		const {
+			dictionaries,
+			ignorePathRemovals,
+			ignorePaths,
+			wordRemovals,
+			words,
+		} = props;
 
-		const allWords = Array.from(
-			new Set([...(options.words ?? []), ...words]),
-		).sort();
+		const allWords = dedupeCaseInsensitive([
+			...(options.words ?? []),
+			...words,
+		]).filter((word) => !wordRemovals.includes(word));
 
 		return {
 			extensions: [
@@ -91,7 +99,9 @@ export const blockCSpell = base.createBlock({
 				"cspell.json": formatFile(
 					"cspell.json",
 					JSON.stringify({
-						dictionaries: ["npm", "node", "typescript"],
+						dictionaries: Array.from(
+							new Set([...defaultDictionaries, ...dictionaries]),
+						),
 						ignorePaths: Array.from(
 							new Set([
 								"CHANGELOG.md",
@@ -100,18 +110,32 @@ export const blockCSpell = base.createBlock({
 								"pnpm-lock.yaml",
 								...ignorePaths,
 							]),
-						).sort(),
+						)
+							.filter((ignorePath) => !ignorePathRemovals.includes(ignorePath))
+							.sort(),
 						...(allWords.length && { words: allWords }),
 					}),
 				),
 			},
 		};
 	},
-	props,
+	props: {
+		dictionaries: z.array(z.string()).default([]),
+		ignorePathRemovals: z.array(z.string()).default([]),
+		ignorePaths: z.array(z.string()).default([]),
+		wordRemovals: z.array(z.string()).default([]),
+		words: z.array(z.string()).default([]),
+	},
 	setup({ options }) {
-		const wordArgs = getObjectStringsDeep(options)
-			.map((word) => `--words "${word.replaceAll(`"`, " ")}"`)
-			.join(" ");
+		const words = getSafeWords(
+			getObjectStringsDeep({
+				...options,
+				directory: undefined,
+				existingLabels: undefined,
+			}),
+		);
+
+		const wordArgs = words.map((word) => `--words ${word}`).join(" ");
 
 		return {
 			scripts: [
@@ -134,3 +158,33 @@ export const blockCSpell = base.createBlock({
 		};
 	},
 });
+
+function dedupeCaseInsensitive(words: string[]) {
+	const seen = new Set<string>();
+
+	return Array.from(new Set(words))
+		.sort()
+		.filter((word) => {
+			const key = word.toLowerCase();
+			if (seen.has(key)) {
+				return false;
+			}
+
+			seen.add(key);
+			return true;
+		});
+}
+
+function getSafeWords(texts: string[]) {
+	const words = texts.flatMap(
+		(text) =>
+			text
+				.replaceAll(/[a-z]+:\/\/[^\s"]+/gi, " ")
+				.replaceAll(/(?:n['’]t|['’](?:[dms]|ll|re|ve))(?!\p{L})/giu, " ")
+				.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}@./:_-]*/gu) ?? [],
+	);
+
+	return Array.from(new Set(words)).filter((word) =>
+		/[\p{L}\p{M}]{4}/u.test(word),
+	);
+}

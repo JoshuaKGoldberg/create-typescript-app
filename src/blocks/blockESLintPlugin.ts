@@ -1,4 +1,5 @@
 import { base } from "../base.ts";
+import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
@@ -30,8 +31,8 @@ export const blockESLintPlugin = base.createBlock({
 	produce({ options, props }) {
 		const { configEmoji } = props;
 		const configFileName = `.eslint-doc-generatorrc.${options.type === "commonjs" ? "mjs" : "js"}`;
-		const pluginName = options.repository
-			.replace(/^eslint-plugin-/, "")
+		const pluginName = (options.repository as string | undefined)
+			?.replace(/^eslint-plugin-/, "")
 			.replaceAll(/-\w/g, (matched) => matched[1].toUpperCase());
 
 		return {
@@ -67,17 +68,14 @@ pnpm build:docs
 				blockESLint({
 					extensions: [
 						{
-							extends: ['eslintPlugin.configs["flat/recommended"]'],
+							extends: ["eslintPlugin.configs.recommended"],
 							files: [getScriptFileExtension(options)],
 						},
 					],
-					ignores: [configFileName, "docs/rules/*/*.ts"],
+					ignores: [configFileName],
 					imports: [
 						{
-							source: {
-								packageName: "eslint-plugin-eslint-plugin",
-								version: "6.4.0",
-							},
+							source: "eslint-plugin-eslint-plugin",
 							specifier: "eslintPlugin",
 						},
 					],
@@ -123,14 +121,11 @@ These are all set to \`"error"\` in the recommended config:
 				}),
 				blockPackageJson({
 					properties: {
-						dependencies: {
-							"@typescript-eslint/utils": "^8.29.0",
-						},
-						devDependencies: {
-							"@typescript-eslint/rule-tester": "8.29.1",
-							"eslint-doc-generator": "2.1.0",
-							"eslint-plugin-eslint-plugin": "6.4.0",
-						},
+						dependencies: getPackageDependencies("@typescript-eslint/utils"),
+						devDependencies: getPackageDependencies(
+							"@typescript-eslint/rule-tester",
+							"eslint-doc-generator",
+						),
 						scripts: {
 							"build:docs": "pnpm build --no-dts && eslint-doc-generator",
 							"lint:docs": "eslint-doc-generator --check",
@@ -167,10 +162,6 @@ export default config;
 					commands: ["pnpm build"],
 					phase: CommandPhase.Build,
 				},
-				{
-					commands: ["pnpm eslint-doc-generator --init-rule-docs"],
-					phase: CommandPhase.Process,
-				},
 			],
 		};
 	},
@@ -187,13 +178,13 @@ export default config;
 
 import { rules } from "./rules/index.ts";
 
-const require = Module.createRequire(import.meta.url);
+${options.type === "commonjs" ? "// @ts-expect-error -- tsdown builds to ES modules, which have import.meta\n" : ""}const require = Module.createRequire(import.meta.url);
 
 const { name, version } =
 	// \`import\`ing here would bypass the TSConfig's \`"rootDir": "src"\`
 	require("../package.json") as typeof import("../package.json");
 
-export const plugin = {
+const plugin = {
 	configs: {
 		get recommended() {
 			return recommended;
@@ -208,7 +199,7 @@ const recommended = {
 		"${pluginName}": plugin,
 	},
 	rules: Object.fromEntries(
-		Object.keys(rules).map((rule) => [\`${pluginName}/\${rule}\`, "error"]),
+		Object.keys(rules).map((rule) => [\`${pluginName}/\${rule}\`, "error" as const]),
 	),
 };
 
@@ -242,7 +233,7 @@ ruleTester.run("enums", rule, {
 `,
 						"enums.ts": `import { createRule } from "../utils.ts";
 
-export const rule = createRule({
+export const rule = createRule<[], "enum">({
 	create(context) {
 		return {
 			TSEnumDeclaration(node) {
@@ -253,7 +244,6 @@ export const rule = createRule({
 			},
 		};
 	},
-	defaultOptions: [],
 	meta: {
 		docs: {
 			description: "Avoid using TypeScript's enums.",
@@ -293,6 +283,22 @@ export const createRule = ESLintUtils.RuleCreator(
 `,
 				},
 			},
+			scripts: [
+				{
+					commands: ["pnpm eslint-doc-generator --init-rule-docs"],
+					phase: CommandPhase.Process,
+				},
+			],
+		};
+	},
+	transition() {
+		return {
+			scripts: [
+				{
+					commands: ["pnpm eslint-doc-generator"],
+					phase: CommandPhase.Process,
+				},
+			],
 		};
 	},
 });

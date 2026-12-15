@@ -33,4 +33,26 @@ describe(matchesAnyPathPattern, () => {
 	])("returns true for %s with %j", (filePath, patterns) => {
 		expect(matchesAnyPathPattern(filePath, patterns)).toBe(true);
 	});
+
+	test.each([
+		["bin/index.ts", ["*"], "include", false],
+		["bin/index.ts", ["bin"], "include", true],
+		["bin/index.ts", ["bin/"], "include", true],
+		["bin/index.ts", ["."], "include", true],
+		["bin/index.ts", ["bin/*"], "include", true],
+		["bin/nested/index.ts", ["bin/*"], "include", false],
+		["bin/nested/index.ts", ["bin/**/*"], "include", true],
+		["eslint.config.ts", ["*.config.{js,ts}"], "include", false],
+		["bin/index.ts", ["*"], "exclude", true],
+		["bin/index.ts", ["bin"], "exclude", true],
+		["bin/index.ts", ["{bin,lib}"], "exclude", false],
+		["bin/index.ts", ["{bin,lib}"], undefined, true],
+	] as const)(
+		"for %s with %j and tsconfig field %s returns %s",
+		(filePath, patterns, tsconfigField, expected) => {
+			expect(
+				matchesAnyPathPattern(filePath, [...patterns], tsconfigField),
+			).toBe(expected);
+		},
+	);
 });

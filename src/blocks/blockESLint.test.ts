@@ -1960,7 +1960,10 @@ describe(blockESLint, () => {
 	test("with options.bin under an ignored directory and a tsconfigInclude covering config files", () => {
 		const creation = testBlock(blockESLint, {
 			options: { ...optionsBase, bin: "dist/cli.mjs" },
-			props: { tsconfigInclude: ["*.config.ts", "scripts"] },
+			props: {
+				tsconfigAllowJs: true,
+				tsconfigInclude: ["*.config.*", "scripts"],
+			},
 		});
 
 		const [contents] = creation.files?.["eslint.config.ts"] as [string];
@@ -1977,7 +1980,9 @@ describe(blockESLint, () => {
 
 		const [contents] = creation.files?.["eslint.config.ts"] as [string];
 
-		expect(contents).toContain('allowDefaultProject: ["bin/index.js"]');
+		expect(contents).toContain(
+			'allowDefaultProject: ["*.config.!(ts)", "bin/index.js"]',
+		);
 	});
 
 	test.each([[["scripts"]], [["*.config.js"]], [["src/*.config.ts"]]])(
@@ -1994,6 +1999,17 @@ describe(blockESLint, () => {
 		},
 	);
 
+	test("with a tsconfigExclude covering config files in tsconfigInclude", () => {
+		const creation = testBlock(blockESLint, {
+			options: optionsBase,
+			props: { tsconfigExclude: ["*.config.ts"], tsconfigInclude: ["."] },
+		});
+
+		const [contents] = creation.files?.["eslint.config.ts"] as [string];
+
+		expect(contents).toContain('allowDefaultProject: ["*.config.!(*.ts)"]');
+	});
+
 	test("with options.type set to commonjs and a tsconfigInclude covering .mts config files", () => {
 		const creation = testBlock(blockESLint, {
 			options: { ...optionsBase, type: "commonjs" },
@@ -2002,7 +2018,7 @@ describe(blockESLint, () => {
 
 		const [contents] = creation.files?.["eslint.config.mts"] as [string];
 
-		expect(contents).toContain("parserOptions: { projectService: true }");
+		expect(contents).toContain('allowDefaultProject: ["*.config.!(mts)"]');
 	});
 
 	test("with options.type set to commonjs", () => {

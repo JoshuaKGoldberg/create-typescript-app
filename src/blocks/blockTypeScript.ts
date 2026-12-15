@@ -52,6 +52,18 @@ export const blockTypeScript = base.createBlock({
 		} = props;
 		const primaryBin = getPrimaryBin(options.bin, options.repository);
 
+		const mergedCompilerOptions = mergeOptions(
+			existingCompilerOptions,
+			compilerOptions,
+		);
+		const tsconfigInclude = Array.from(new Set(["src", ...include])).sort();
+		const tsconfigForESLint = {
+			...((mergedCompilerOptions.allowJs ?? mergedCompilerOptions.checkJs) ===
+				true && { tsconfigAllowJs: true }),
+			...(exclude.length && { tsconfigExclude: exclude }),
+			...(include.length && { tsconfigInclude }),
+		};
+
 		return {
 			extensions: [
 				blockDevelopmentDocs({
@@ -75,7 +87,9 @@ pnpm tsc --watch
 						},
 					},
 				}),
-				...(include.length ? [blockESLint({ tsconfigInclude: include })] : []),
+				...(Object.keys(tsconfigForESLint).length
+					? [blockESLint(tsconfigForESLint)]
+					: []),
 				blockExampleFiles({
 					files: {
 						"greet.ts": `import { GreetOptions } from "./types.ts";
@@ -172,10 +186,10 @@ greet("Hello, world! ${options.emoji}");
 							strict: true,
 							target: "ES2023",
 							...(outDir && { outDir, rootDir: "src" }),
-							...mergeOptions(existingCompilerOptions, compilerOptions),
+							...mergedCompilerOptions,
 							...(outDir && { noEmit: undefined }),
 						}),
-						include: Array.from(new Set(["src", ...include])).sort(),
+						include: tsconfigInclude,
 						...(exclude.length && {
 							exclude: Array.from(new Set(exclude)).sort(),
 						}),

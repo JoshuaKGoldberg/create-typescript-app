@@ -381,11 +381,27 @@ describe(blockTypeScript, () => {
 
 		expect(creation.extensions).toContainEqual({
 			block: blockESLint,
-			props: { tsconfigInclude: ["*.config.ts", "scripts"] },
+			props: { tsconfigInclude: ["*.config.ts", "scripts", "src"] },
 		});
 	});
 
-	test("without an include addon does not pass include to blockESLint", () => {
+	test.each([
+		[{ compilerOptions: { allowJs: true } }, { tsconfigAllowJs: true }],
+		[{ compilerOptions: { checkJs: true } }, { tsconfigAllowJs: true }],
+		[{ exclude: ["lib"] }, { tsconfigExclude: ["lib"] }],
+	])("with props %j passes %j to blockESLint", (props, expected) => {
+		const creation = testBlock(blockTypeScript, {
+			options: optionsBase,
+			props,
+		});
+
+		expect(creation.extensions).toContainEqual({
+			block: blockESLint,
+			props: expected,
+		});
+	});
+
+	test("without tsconfig addons does not extend blockESLint", () => {
 		const creation = testBlock(blockTypeScript, {
 			options: optionsBase,
 		});

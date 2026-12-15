@@ -16,8 +16,8 @@ import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
 import { blockVSCode } from "./blockVSCode.ts";
 import { blockESLintIntake } from "./eslint/blockESLintIntake.ts";
+import { getAllowDefaultProject } from "./eslint/getAllowDefaultProject.ts";
 import { getScriptFileExtension } from "./eslint/getScriptFileExtension.ts";
-import { matchesAnyPathPattern } from "./eslint/matchesAnyPathPattern.ts";
 import { mergeAllExtensions } from "./eslint/mergeAllExtensions.ts";
 import {
 	Extension,
@@ -56,6 +56,8 @@ export const blockESLint = base.createBlock({
 			ignores,
 			imports,
 			scriptFileExtensions,
+			tsconfigAllowJs,
+			tsconfigExclude,
 			tsconfigInclude,
 		} = props;
 
@@ -100,22 +102,23 @@ export const blockESLint = base.createBlock({
 			.map(trimPrecedingSlash)
 			.filter((bin) => bin !== undefined);
 
-		const allowDefaultProject = Array.from(
-			new Set([
-				// Config files already in the tsconfig.json can't also be default project files
-				...(matchesAnyPathPattern(configFileName, tsconfigInclude)
-					? []
-					: ["*.config.*s"]),
-				...bins.filter((bin) => !matchesAnyPathPattern(bin, ignorePatterns)),
-			]),
-		).sort();
-
 		const scriptFiles = getScriptFileExtension(options);
 		const scriptFilesWithAdditions = getScriptFileExtension(options, [
 			...scriptFileExtensions,
 			...(bins.some(isSourceModuleBin) ? ["mjs"] : []),
 			...(options.type === "commonjs" ? ["mts"] : []),
 		]);
+
+		const allowDefaultProject = getAllowDefaultProject({
+			bins,
+			ignores: ignorePatterns,
+			scriptFiles: scriptFilesWithAdditions,
+			tsconfig: {
+				allowJs: tsconfigAllowJs,
+				exclude: tsconfigExclude,
+				include: tsconfigInclude,
+			},
+		});
 
 		const extensionEntries = [
 			{
@@ -283,7 +286,9 @@ export default defineConfig(
 		ignores: z.array(z.string()).default([]),
 		imports: z.array(zPackageImport).default([]),
 		scriptFileExtensions: z.array(z.string()).default([]),
-		tsconfigInclude: z.array(z.string()).default([]),
+		tsconfigAllowJs: z.boolean().optional(),
+		tsconfigExclude: z.array(z.string()).default([]),
+		tsconfigInclude: z.array(z.string()).default(["src"]),
 	},
 	transition() {
 		return {

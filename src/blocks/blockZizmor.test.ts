@@ -31,7 +31,7 @@ describe(blockZizmor, () => {
 			            "name": "Lint GitHub Actions",
 			            "steps": [
 			              {
-			                "uses": "zizmorcore/zizmor-action@v0.8.1",
+			                "uses": "zizmorcore/zizmor-action@v0.9.2",
 			                "with": {
 			                  "advanced-security": "false",
 			                  "annotations": "true",
@@ -94,7 +94,7 @@ describe(blockZizmor, () => {
 			            "name": "Lint GitHub Actions",
 			            "steps": [
 			              {
-			                "uses": "zizmorcore/zizmor-action@v0.8.1",
+			                "uses": "zizmorcore/zizmor-action@v0.9.2",
 			                "with": {
 			                  "advanced-security": "false",
 			                  "annotations": "true",
@@ -181,7 +181,7 @@ describe(blockZizmor, () => {
 			            "name": "Lint GitHub Actions",
 			            "steps": [
 			              {
-			                "uses": "zizmorcore/zizmor-action@v0.8.1",
+			                "uses": "zizmorcore/zizmor-action@v0.9.2",
 			                "with": {
 			                  "advanced-security": "false",
 			                  "annotations": "true",

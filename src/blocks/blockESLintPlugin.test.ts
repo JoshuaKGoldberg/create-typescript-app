@@ -135,7 +135,7 @@ describe(blockESLintPlugin, () => {
 			          },
 			          "devDependencies": {
 			            "@typescript-eslint/rule-tester": "8.75.0",
-			            "eslint-doc-generator": "2.1.0",
+			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -330,7 +330,7 @@ describe(blockESLintPlugin, () => {
 			          },
 			          "devDependencies": {
 			            "@typescript-eslint/rule-tester": "8.75.0",
-			            "eslint-doc-generator": "2.1.0",
+			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -526,7 +526,7 @@ describe(blockESLintPlugin, () => {
 			          },
 			          "devDependencies": {
 			            "@typescript-eslint/rule-tester": "8.75.0",
-			            "eslint-doc-generator": "2.1.0",
+			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",
@@ -838,7 +838,7 @@ describe(blockESLintPlugin, () => {
 			          },
 			          "devDependencies": {
 			            "@typescript-eslint/rule-tester": "8.75.0",
-			            "eslint-doc-generator": "2.1.0",
+			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
 			            "build:docs": "pnpm build --no-dts && eslint-doc-generator",

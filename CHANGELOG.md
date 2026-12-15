@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.89.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.0...2.89.1) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update bingo ([#2849](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2849)) ([4c6a565](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4c6a5650838bcc52562c0c42bc54d73e1b4055ee)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
 ## [2.89.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.88.0...2.89.0) (2026-12-05)
 
 ### Features

@@ -1,12 +1,12 @@
 import { TakeInput } from "bingo";
-import { inputFromFileJSON } from "input-from-file-json";
+import { inputFromFileJson } from "input-from-file-json";
 
 import { startingOwnerContributions } from "../data/contributions.ts";
 import { inputFromOctokit } from "../inputs/inputFromOctokit.ts";
 import { AllContributorsData } from "../types.ts";
 
 export async function readAllContributors(take: TakeInput) {
-	const contributions = (await take(inputFromFileJSON, {
+	const contributions = (await take(inputFromFileJson, {
 		filePath: ".all-contributorsrc",
 	})) as AllContributorsData | Error;
 

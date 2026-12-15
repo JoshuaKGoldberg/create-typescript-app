@@ -2,14 +2,16 @@ import { TakeInput } from "bingo";
 
 import { inputFromOctokit } from "../inputs/inputFromOctokit.ts";
 
-export async function readPrivate(
+export type RepoVisibility = "internal" | "private" | "public";
+
+export async function readRepoVisibility(
 	take: TakeInput,
 	getOwner: () => Promise<string | undefined>,
 	getRepository: () => Promise<string | undefined>,
-) {
+): Promise<RepoVisibility> {
 	const [owner, repository] = await Promise.all([getOwner(), getRepository()]);
 	if (!owner || !repository) {
-		return undefined;
+		return "public";
 	}
 
 	// In setup mode, options evaluate before creating the repository,
@@ -20,7 +22,7 @@ export async function readPrivate(
 			owner,
 			repo: repository,
 		},
-	})) as undefined | { private?: boolean };
+	})) as undefined | { visibility?: RepoVisibility };
 
-	return data?.private;
+	return data?.visibility ?? "public";
 }

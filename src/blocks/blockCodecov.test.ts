@@ -220,15 +220,17 @@ describe(blockCodecov, () => {
 		`);
 	});
 
-	test("with private option", () => {
-		const creation = testBlock(blockCodecov, {
-			options: {
-				...optionsBase,
-				private: true,
-			},
-		});
+	test.each(["internal", "private"] as const)(
+		"with %s repo-visibility option",
+		(visibility) => {
+			const creation = testBlock(blockCodecov, {
+				options: {
+					...optionsBase,
+					"repo-visibility": visibility,
+				},
+			});
 
-		expect(creation).toMatchInlineSnapshot(`
+			expect(creation).toMatchInlineSnapshot(`
 			{
 			  "extensions": [
 			    {
@@ -276,7 +278,8 @@ describe(blockCodecov, () => {
 			  ],
 			}
 		`);
-	});
+		},
+	);
 
 	test("with props", () => {
 		const creation = testBlock(blockCodecov, {

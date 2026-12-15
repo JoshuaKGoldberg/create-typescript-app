@@ -32,12 +32,12 @@ import { readOwner } from "./options/readOwner.ts";
 import { readPackageAuthor } from "./options/readPackageAuthor.ts";
 import { readPackageData } from "./options/readPackageData.ts";
 import { readPnpm } from "./options/readPnpm.ts";
-import { readPrivate } from "./options/readPrivate.ts";
 import { readReadmeAdditional } from "./options/readReadmeAdditional.ts";
 import { readReadmeExplainer } from "./options/readReadmeExplainer.ts";
 import { readReadmeFootnotes } from "./options/readReadmeFootnotes.ts";
 import { readReadmeUsage } from "./options/readReadmeUsage.ts";
 import { readRepository } from "./options/readRepository.ts";
+import { readRepoVisibility } from "./options/readRepoVisibility.ts";
 import { readRulesetId } from "./options/readRulesetId.ts";
 import { readTitle } from "./options/readTitle.ts";
 import { readWords } from "./options/readWords.ts";
@@ -156,10 +156,12 @@ export const base = createBase({
 			.string()
 			.optional()
 			.describe("pnpm version for package.json's packageManager field"),
-		private: z
-			.boolean()
+		// This matches Bingo's --repo-visibility flag, so that it's also set here.
+		// Bingo can't parse z.enum() options from the CLI, hence the z.union().
+		"repo-visibility": z
+			.union([z.literal("public"), z.literal("private"), z.literal("internal")])
 			.optional()
-			.describe("whether the repository is private on GitHub"),
+			.describe("who can see the repository on GitHub"),
 		repository: z
 			.string()
 			.describe("'kebab-case' or 'PascalCase' title of the repository"),
@@ -302,10 +304,6 @@ export const base = createBase({
 
 		const getPnpm = lazyValue(async () => await readPnpm(getPackageData));
 
-		const getPrivate = lazyValue(
-			async () => await readPrivate(take, getOwner, getRepository),
-		);
-
 		const getReadme = lazyValue(
 			async () => await readFileSafe("README.md", ""),
 		);
@@ -324,6 +322,10 @@ export const base = createBase({
 
 		const getReadmeUsage = lazyValue(
 			async () => await readReadmeUsage(getReadme),
+		);
+
+		const getRepoVisibility = lazyValue(
+			async () => await readRepoVisibility(take, getOwner, getRepository),
 		);
 
 		const getRepository = lazyValue(
@@ -368,7 +370,7 @@ export const base = createBase({
 			owner: getOwner,
 			packageData: getPackageData,
 			pnpm: getPnpm,
-			private: getPrivate,
+			"repo-visibility": getRepoVisibility,
 			repository: getRepository,
 			rulesetId: getRulesetId,
 			title: getTitle,

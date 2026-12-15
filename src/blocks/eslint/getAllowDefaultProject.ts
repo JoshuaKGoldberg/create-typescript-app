@@ -43,8 +43,6 @@ function getConfigFileGlobs(scriptFiles: string, tsconfig: TSConfigFiles) {
 		.filter((extension) => minimatch(`any.config.${extension}`, scriptFiles))
 		.flatMap((extension) => [extension, `*.${extension}`]);
 
-	// Suffixes such as "ts" with at least some config files in the tsconfig.json,
-	// along with globs for any other config files that aren't
 	const suffixesInTSConfig = new Map<string, string[]>();
 
 	for (const suffix of suffixes) {
@@ -111,8 +109,7 @@ function getNamesOutsideTSConfig(
 
 	return included.includes("*")
 		? excluded
-		: // The @() prevents minimatch from treating a leading ! as negating the glob
-			[`@(!(${included.join("|")}))`, ...excluded];
+		: [`@(!(${included.join("|")}))`, ...excluded];
 }
 
 function isInTSConfig(

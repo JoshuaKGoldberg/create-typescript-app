@@ -18,7 +18,6 @@ export function matchesAnyPathPattern(
 		const normalized = pattern.replace(/^\.(?:\/|$)/, "").replace(/\/+$/, "");
 		const globs = [normalized || "**"];
 
-		// TypeScript only expands include entries to directories if they look like one
 		if (tsconfigField !== "include" || !/[*.?][^/]*$/.test(normalized)) {
 			globs.push(`${normalized}/**`);
 		}

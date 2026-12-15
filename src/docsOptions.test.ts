@@ -40,6 +40,6 @@ async function splitFileIntoOptions(filePath: string) {
 
 	return text
 		.split(/[\r\n]+/)
-		.map((line) => /`(?:--)?(\w+)` /.exec(line)?.[1])
+		.map((line) => /`(?:--)?([\w-]+)` /.exec(line)?.[1])
 		.filter((line) => typeof line === "string");
 }

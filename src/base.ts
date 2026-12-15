@@ -37,6 +37,7 @@ import { readReadmeExplainer } from "./options/readReadmeExplainer.ts";
 import { readReadmeFootnotes } from "./options/readReadmeFootnotes.ts";
 import { readReadmeUsage } from "./options/readReadmeUsage.ts";
 import { readRepository } from "./options/readRepository.ts";
+import { readRepoVisibility } from "./options/readRepoVisibility.ts";
 import { readRulesetId } from "./options/readRulesetId.ts";
 import { readTitle } from "./options/readTitle.ts";
 import { readWords } from "./options/readWords.ts";
@@ -155,6 +156,10 @@ export const base = createBase({
 			.string()
 			.optional()
 			.describe("pnpm version for package.json's packageManager field"),
+		"repo-visibility": z
+			.union([z.literal("public"), z.literal("private"), z.literal("internal")])
+			.optional()
+			.describe("who can see the repository on GitHub"),
 		repository: z
 			.string()
 			.describe("'kebab-case' or 'PascalCase' title of the repository"),
@@ -317,6 +322,10 @@ export const base = createBase({
 			async () => await readReadmeUsage(getReadme),
 		);
 
+		const getRepoVisibility = lazyValue(
+			async () => await readRepoVisibility(take, getOwner, getRepository),
+		);
+
 		const getRepository = lazyValue(
 			async () => await readRepository(getGitDefaults, getPackageData, options),
 		);
@@ -359,6 +368,7 @@ export const base = createBase({
 			owner: getOwner,
 			packageData: getPackageData,
 			pnpm: getPnpm,
+			"repo-visibility": getRepoVisibility,
 			repository: getRepository,
 			rulesetId: getRulesetId,
 			title: getTitle,

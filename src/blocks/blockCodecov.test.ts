@@ -220,6 +220,67 @@ describe(blockCodecov, () => {
 		`);
 	});
 
+	test.each(["internal", "private"] as const)(
+		"with %s repo-visibility option",
+		(visibility) => {
+			const creation = testBlock(blockCodecov, {
+				options: {
+					...optionsBase,
+					"repo-visibility": visibility,
+				},
+			});
+
+			expect(creation).toMatchInlineSnapshot(`
+			{
+			  "extensions": [
+			    {
+			      "block": "[Block GitHub Apps]",
+			      "props": {
+			        "apps": [
+			          {
+			            "name": "Codecov",
+			            "url": "https://github.com/apps/codecov",
+			          },
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Renovate]",
+			      "props": {
+			        "ignoreDeps": [
+			          "codecov/codecov-action",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Vitest]",
+			      "props": {
+			        "actionSteps": [
+			          {
+			            "if": "always()",
+			            "uses": "codecov/codecov-action@v3",
+			          },
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block zizmor]",
+			      "props": {
+			        "rules": {
+			          "ref-confusion": {
+			            "ignore": [
+			              "ci.yaml",
+			            ],
+			          },
+			        },
+			      },
+			    },
+			  ],
+			}
+		`);
+		},
+	);
+
 	test("with props", () => {
 		const creation = testBlock(blockCodecov, {
 			options: optionsBase,

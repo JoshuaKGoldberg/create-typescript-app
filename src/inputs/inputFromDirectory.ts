@@ -2,10 +2,10 @@ import { createInput } from "bingo";
 import { z } from "zod";
 
 export const inputFromDirectory = createInput({
-	args: {
-		directoryPath: z.string(),
+	async produce({ fs, props }) {
+		return await fs.readDirectory(props.directoryPath);
 	},
-	async produce({ args, fs }) {
-		return await fs.readDirectory(args.directoryPath);
+	props: {
+		directoryPath: z.string(),
 	},
 });

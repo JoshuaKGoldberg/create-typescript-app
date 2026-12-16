@@ -104,7 +104,7 @@
 		"prettier-plugin-sentences-per-line": "0.2.4",
 		"prettier-plugin-sh": "0.20.0",
 		"pretty-quick": "4.2.2",
-		"release-it": "21.1.0",
+		"release-it": "21.2.0",
 		"tsdown": "0.23.0",
 		"typescript": "5.9.3",
 		"typescript-eslint": "8.75.0",

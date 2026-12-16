@@ -66,7 +66,7 @@ export const blockCTATransitions = base.createBlock({
 													"stefanzweifel/git-auto-commit-action",
 													"v7",
 													options.workflowsVersions,
-													"d0b01107b5db882071f96de5dd4b54961ea93f4c",
+													"ba8f12b1ba51822476f48735ae8e6308bd9f8be6",
 												),
 												with: {
 													commit_author:

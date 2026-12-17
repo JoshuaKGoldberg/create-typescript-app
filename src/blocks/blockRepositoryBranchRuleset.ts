@@ -51,33 +51,37 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 });
 
 function createBypassActors(options: BaseOptions) {
-	const actors: RulesetBypassActor[] = [
-		...(options.rulesetBypassActors ?? []),
-		// This *seems* to be the Repository Admin role always?
-		// https://github.com/github/rest-api-description/issues/4406
-		{
+	const botAppId = options.botAppId && Number(options.botAppId);
+	const actors: RulesetBypassActor[] = (
+		options.rulesetBypassActors ?? []
+	).filter(
+		(actor) =>
+			actor.actor_type !== "Integration" || actor.actor_id !== botAppId,
+	);
+
+	if (
+		!actors.some(
+			(actor) => actor.actor_type === "RepositoryRole" && actor.actor_id === 5,
+		)
+	) {
+		actors.push({
+			// This *seems* to be the Repository Admin role always?
+			// https://github.com/github/rest-api-description/issues/4406
 			actor_id: 5,
 			actor_type: "RepositoryRole",
 			bypass_mode: "always",
-		},
-	];
+		});
+	}
 
-	if (options.botAppId) {
+	if (botAppId) {
 		actors.push({
-			actor_id: Number(options.botAppId),
+			actor_id: botAppId,
 			actor_type: "Integration",
 			bypass_mode: "always",
 		});
 	}
 
-	return actors.filter(
-		(actor, index) =>
-			actors.findIndex(
-				(other) =>
-					other.actor_id === actor.actor_id &&
-					other.actor_type === actor.actor_type,
-			) === index,
-	);
+	return actors;
 }
 
 function createRulesetParameters(
@@ -138,6 +142,10 @@ function createTransitionRulesetRequests(
 				type: "octokit",
 			},
 		];
+	}
+
+	if (!options.rulesetBypassActors) {
+		return [];
 	}
 
 	return [

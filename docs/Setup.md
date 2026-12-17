@@ -43,6 +43,7 @@ One app can be shared by all your repositories.
    - A `BOT_CLIENT_ID` variable with the Client ID: `gh variable set BOT_CLIENT_ID --body <client-id>`
 5. Run `npx create-typescript-app --botAppId <app-id>` in the repository, using the numeric App ID, so its `main` branch ruleset lets the app push release commits
    - Later runs keep the ruleset's existing bypass list, so you don't need `--botAppId` again
+   - If you replace the app, remove the old one from the ruleset's bypass list on the repository's _Settings_ > _Rules_ > _Rulesets_ page
 
 Organizations can set `BOT_PRIVATE_KEY` and `BOT_CLIENT_ID` once as organization secrets and variables instead of per repository.
 

@@ -419,6 +419,7 @@ describe(blockRepositoryBranchRuleset, () => {
 			mode: "transition",
 			options: {
 				...optionsBase,
+				rulesetBypassActors: [],
 				rulesetId: "1234",
 			},
 			props: {
@@ -501,6 +502,23 @@ describe(blockRepositoryBranchRuleset, () => {
 			  ],
 			}
 		`);
+	});
+
+	test("with a rulesetId option but no rulesetBypassActors when mode is transition", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				botAppId: "6254582",
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation.requests).toEqual([
+			expect.objectContaining({
+				endpoint: "DELETE /repos/{owner}/{repo}/branches/{branch}/protection",
+			}),
+		]);
 	});
 
 	test("with a botAppId option when mode is setup", () => {
@@ -600,14 +618,14 @@ describe(blockRepositoryBranchRuleset, () => {
 			parameters: {
 				bypass_actors: [
 					{
-						actor_id: 6254582,
-						actor_type: "Integration",
-						bypass_mode: "pull_request",
-					},
-					{
 						actor_id: 5,
 						actor_type: "RepositoryRole",
 						bypass_mode: "pull_request",
+					},
+					{
+						actor_id: 6254582,
+						actor_type: "Integration",
+						bypass_mode: "always",
 					},
 				],
 			},

@@ -13,7 +13,14 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		return options.rulesetId && !options.rulesetBypassActors
 			? {
 					suggestions: [
-						`- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run to try again`,
+						[
+							"- the main branch ruleset was left unchanged because its bypass list couldn't be read",
+							options.botAppId &&
+								`, so GitHub App ${options.botAppId} wasn't added to it`,
+							"; re-run to try again",
+						]
+							.filter(Boolean)
+							.join(""),
 					],
 				}
 			: {};

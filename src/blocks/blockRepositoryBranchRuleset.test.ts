@@ -536,6 +536,22 @@ describe(blockRepositoryBranchRuleset, () => {
 		});
 	});
 
+	test("with rulesetId and botAppId options but no rulesetBypassActors when mode is undefined", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			options: {
+				...optionsBase,
+				botAppId: "6254582",
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation).toEqual({
+			suggestions: [
+				"- the main branch ruleset was left unchanged because its bypass list couldn't be read, so GitHub App 6254582 wasn't added to it; re-run to try again",
+			],
+		});
+	});
+
 	test("with a botAppId option when mode is setup", () => {
 		const creation = testBlock(blockRepositoryBranchRuleset, {
 			mode: "setup",

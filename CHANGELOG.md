@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.90.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.1...2.90.2) (2026-12-17)
+
+### Bug Fixes
+
+- **deps:** update dependency git-url-parse to v17 ([#2892](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2892)) ([a81d0fc](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a81d0fc6776427ee789236878b994db71c2e863a)), references [owner/name#v1](https://github.com/owner/name/issues/v1)
+
 ## [2.90.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.0...2.90.1) (2026-12-15)
 
 ### Bug Fixes

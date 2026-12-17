@@ -80,6 +80,15 @@ function createRulesetParameters(
 				actor_type: "RepositoryRole",
 				bypass_mode: "always",
 			},
+			...(options.botAppId
+				? [
+						{
+							actor_id: Number(options.botAppId),
+							actor_type: "Integration",
+							bypass_mode: "always",
+						},
+					]
+				: []),
 		],
 		conditions: {
 			ref_name: {

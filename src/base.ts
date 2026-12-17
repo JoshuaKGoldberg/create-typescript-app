@@ -9,6 +9,7 @@ import { readAccess } from "./options/readAccess.ts";
 import { readAllContributors } from "./options/readAllContributors.ts";
 import { readAuthor } from "./options/readAuthor.ts";
 import { readBin } from "./options/readBin.ts";
+import { readBotAppId } from "./options/readBotAppId.ts";
 import { readBundle } from "./options/readBundle.ts";
 import { readCodecovToken } from "./options/readCodecovToken.ts";
 import { readDescription } from "./options/readDescription.ts";
@@ -62,6 +63,12 @@ export const base = createBase({
 			.union([z.string(), z.record(z.string(), z.string())])
 			.optional()
 			.describe('value to set in `package.json`\'s `"bin"` property'),
+		botAppId: z
+			.string()
+			.optional()
+			.describe(
+				"ID of a GitHub App allowed to push release commits past the `main` branch ruleset",
+			),
 		bundle: z
 			.boolean()
 			.optional()
@@ -202,6 +209,11 @@ export const base = createBase({
 		);
 
 		const getBin = lazyValue(async () => await readBin(getPackageData));
+
+		const getBotAppId = lazyValue(
+			async () =>
+				await readBotAppId(take, getOwner, getRepository, getRulesetId),
+		);
 
 		const getBundle = lazyValue(async () => await readBundle(take));
 
@@ -352,6 +364,7 @@ export const base = createBase({
 			access: getAccess,
 			author: getAuthor,
 			bin: getBin,
+			botAppId: getBotAppId,
 			bundle: getBundle,
 			codecovToken: getCodecovToken,
 			contributors: getAllContributors,

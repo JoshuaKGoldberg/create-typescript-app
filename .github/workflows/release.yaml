@@ -8,17 +8,36 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
+      - id: app-token
+        if: vars.BOT_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          permission-contents: write
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+      - env:
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        id: bot-user
+        if: steps.app-token.outcome == 'success'
+        run: |-
+          user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+          echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: true
           ref: main
-          token: ${{ secrets.ACCESS_TOKEN }}
+          token: ${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
       - uses: ./.github/actions/prepare
       - run: pnpm build
       - env:
-          GITHUB_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
         uses: JoshuaKGoldberg/release-it-action@c8081a3d2382b75d5fd1315443c095d7f95fd146 # v0.6.4
+        with:
+          git-user-email: ${{ steps.bot-user.outputs.email }}
+          git-user-name: ${{ steps.bot-user.outputs.name }}
 
 name: Release
 

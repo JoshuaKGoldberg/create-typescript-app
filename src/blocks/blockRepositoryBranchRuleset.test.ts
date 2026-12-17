@@ -502,4 +502,35 @@ describe(blockRepositoryBranchRuleset, () => {
 			}
 		`);
 	});
+
+	test.each(["setup", "transition"] as const)(
+		"with a botAppId option when mode is %s",
+		(mode) => {
+			const creation = testBlock(blockRepositoryBranchRuleset, {
+				mode,
+				options: {
+					...optionsBase,
+					botAppId: "6254582",
+					rulesetId: "1234",
+				},
+			});
+
+			expect(creation.requests?.at(-1)).toMatchObject({
+				parameters: {
+					bypass_actors: [
+						{
+							actor_id: 5,
+							actor_type: "RepositoryRole",
+							bypass_mode: "always",
+						},
+						{
+							actor_id: 6254582,
+							actor_type: "Integration",
+							bypass_mode: "always",
+						},
+					],
+				},
+			});
+		},
+	);
 });

@@ -44,4 +44,58 @@ describe(blockRepositorySecrets, () => {
 			}
 		`);
 	});
+
+	test("with variables", () => {
+		const creation = testBlock(blockRepositorySecrets, {
+			options: optionsBase,
+			props: {
+				variables: [
+					{
+						description: "Variable description a.",
+						name: "Variable Name A",
+					},
+				],
+			},
+		});
+
+		expect(creation).toMatchInlineSnapshot(`
+			{
+			  "suggestions": [
+			    "- populate the variable on https://github.com/test-owner/test-repository/settings/variables/actions:
+			   - Variable Name A (Variable description a.)",
+			  ],
+			}
+		`);
+	});
+
+	test("with secrets and variables", () => {
+		const creation = testBlock(blockRepositorySecrets, {
+			options: optionsBase,
+			props: {
+				secrets: [
+					{
+						description: "Secret description a.",
+						name: "Secret Name A",
+					},
+				],
+				variables: [
+					{
+						description: "Variable description a.",
+						name: "Variable Name A",
+					},
+				],
+			},
+		});
+
+		expect(creation).toMatchInlineSnapshot(`
+			{
+			  "suggestions": [
+			    "- populate the secret on https://github.com/test-owner/test-repository/settings/secrets/actions:
+			   - Secret Name A (Secret description a.)",
+			    "- populate the variable on https://github.com/test-owner/test-repository/settings/variables/actions:
+			   - Variable Name A (Variable description a.)",
+			  ],
+			}
+		`);
+	});
 });

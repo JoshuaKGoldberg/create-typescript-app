@@ -64,8 +64,14 @@ describe(blockReleaseIt, () => {
 			      "props": {
 			        "secrets": [
 			          {
-			            "description": "a GitHub PAT with repo and workflow permissions",
-			            "name": "ACCESS_TOKEN",
+			            "description": "a private key for a GitHub App with Contents, Pull requests, and Workflows write permissions",
+			            "name": "BOT_PRIVATE_KEY",
+			          },
+			        ],
+			        "variables": [
+			          {
+			            "description": "the Client ID of that GitHub App",
+			            "name": "BOT_CLIENT_ID",
 			          },
 			        ],
 			      },
@@ -122,16 +128,35 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
+			      - id: app-token
+			        if: vars.BOT_CLIENT_ID != ''
+			        uses: actions/create-github-app-token@v3.4.0
+			        with:
+			          client-id: \${{ vars.BOT_CLIENT_ID }}
+			          permission-contents: write
+			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
+			      - env:
+			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
+			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
+			        id: bot-user
+			        if: steps.app-token.outcome == 'success'
+			        run: |-
+			          user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"
+			          echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			          echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
 			          ref: main
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - uses: ./.github/actions/prepare
 			      - env:
-			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
+			          GITHUB_TOKEN: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
+			        with:
+			          git-user-email: \${{ steps.bot-user.outputs.email }}
+			          git-user-name: \${{ steps.bot-user.outputs.name }}
 
 			name: Release
 
@@ -237,8 +262,14 @@ describe(blockReleaseIt, () => {
 			      "props": {
 			        "secrets": [
 			          {
-			            "description": "a GitHub PAT with repo and workflow permissions",
-			            "name": "ACCESS_TOKEN",
+			            "description": "a private key for a GitHub App with Contents, Pull requests, and Workflows write permissions",
+			            "name": "BOT_PRIVATE_KEY",
+			          },
+			        ],
+			        "variables": [
+			          {
+			            "description": "the Client ID of that GitHub App",
+			            "name": "BOT_CLIENT_ID",
 			          },
 			        ],
 			      },
@@ -295,19 +326,38 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
+			      - id: app-token
+			        if: vars.BOT_CLIENT_ID != ''
+			        uses: actions/create-github-app-token@v3.4.0
+			        with:
+			          client-id: \${{ vars.BOT_CLIENT_ID }}
+			          permission-contents: write
+			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
+			      - env:
+			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
+			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
+			        id: bot-user
+			        if: steps.app-token.outcome == 'success'
+			        run: |-
+			          user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"
+			          echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			          echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
 			          ref: main
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - uses: ./.github/actions/prepare
 			      - run: zero
 			      - run: one
 			      - run: two
 			      - env:
-			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
+			          GITHUB_TOKEN: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
+			        with:
+			          git-user-email: \${{ steps.bot-user.outputs.email }}
+			          git-user-name: \${{ steps.bot-user.outputs.name }}
 
 			name: Release
 

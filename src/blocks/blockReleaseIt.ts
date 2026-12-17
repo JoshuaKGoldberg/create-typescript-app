@@ -4,6 +4,12 @@ import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
 import { isPlainObject } from "../utils/isPlainObject.ts";
+import {
+	appTokenCondition,
+	appTokenOrAccessToken,
+	createAppTokenStep,
+} from "./actions/appToken.ts";
+import { botRepositorySecrets } from "./actions/botRepositorySecrets.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
@@ -68,14 +74,7 @@ export const blockReleaseIt = base.createBlock({
 						},
 					],
 				}),
-				blockRepositorySecrets({
-					secrets: [
-						{
-							description: "a GitHub PAT with repo and workflow permissions",
-							name: "ACCESS_TOKEN",
-						},
-					],
-				}),
+				blockRepositorySecrets(botRepositorySecrets),
 			],
 			files: {
 				".github": {
@@ -138,6 +137,24 @@ export const blockReleaseIt = base.createBlock({
 									"id-token": "write",
 								},
 								steps: [
+									createAppTokenStep(
+										appTokenCondition,
+										["contents"],
+										options.workflowsVersions,
+									),
+									{
+										env: {
+											APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
+											GH_TOKEN: "${{ steps.app-token.outputs.token }}",
+										},
+										id: "bot-user",
+										if: "steps.app-token.outcome == 'success'",
+										run: [
+											'user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"',
+											'echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"',
+											'echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"',
+										].join("\n"),
+									},
 									{
 										uses: resolveUses(
 											"actions/checkout",
@@ -149,7 +166,7 @@ export const blockReleaseIt = base.createBlock({
 											"fetch-depth": 0,
 											"persist-credentials": true,
 											ref: "main",
-											token: "${{ secrets.ACCESS_TOKEN }}",
+											token: appTokenOrAccessToken,
 										},
 									},
 									{
@@ -160,7 +177,7 @@ export const blockReleaseIt = base.createBlock({
 										.map(({ run }) => ({ run })),
 									{
 										env: {
-											GITHUB_TOKEN: "${{ secrets.ACCESS_TOKEN }}",
+											GITHUB_TOKEN: appTokenOrAccessToken,
 										},
 										uses: resolveUses(
 											"JoshuaKGoldberg/release-it-action",
@@ -168,6 +185,10 @@ export const blockReleaseIt = base.createBlock({
 											options.workflowsVersions,
 											"c8081a3d2382b75d5fd1315443c095d7f95fd146",
 										),
+										with: {
+											"git-user-email": "${{ steps.bot-user.outputs.email }}",
+											"git-user-name": "${{ steps.bot-user.outputs.name }}",
+										},
 									},
 								],
 							}),

@@ -135,16 +135,18 @@ describe(blockReleaseIt, () => {
 			          client-id: \${{ vars.BOT_CLIENT_ID }}
 			          permission-contents: write
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
-			      - continue-on-error: true
-			        env:
+			      - env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
 			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
 			        id: bot-user
 			        if: steps.app-token.outcome == 'success'
 			        run: |-
-			          user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"
-			          echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
-			          echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          if user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"; then
+			            echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			            echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          else
+			            echo "::warning::Could not look up \${APP_SLUG}[bot], so release commits will be authored by \${GITHUB_ACTOR}."
+			          fi
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
@@ -195,7 +197,6 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
-			    "- run \`npx create-typescript-app --botAppId <app-id>\` so your bot GitHub App can push release commits to main",
 			  ],
 			}
 		`);
@@ -335,16 +336,18 @@ describe(blockReleaseIt, () => {
 			          client-id: \${{ vars.BOT_CLIENT_ID }}
 			          permission-contents: write
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
-			      - continue-on-error: true
-			        env:
+			      - env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
 			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
 			        id: bot-user
 			        if: steps.app-token.outcome == 'success'
 			        run: |-
-			          user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"
-			          echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
-			          echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          if user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"; then
+			            echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			            echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          else
+			            echo "::warning::Could not look up \${APP_SLUG}[bot], so release commits will be authored by \${GITHUB_ACTOR}."
+			          fi
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
@@ -398,7 +401,6 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
-			    "- run \`npx create-typescript-app --botAppId <app-id>\` so your bot GitHub App can push release commits to main",
 			  ],
 			}
 		`);
@@ -478,7 +480,8 @@ describe(blockReleaseIt, () => {
 	});
 
 	test.each([
-		["a botAppId option", { botAppId: "123" }],
+		["no rulesetBypassActors option", {}],
+		["a botAppId option", { botAppId: "123", rulesetBypassActors: [] }],
 		[
 			"an Integration bypass actor",
 			{
@@ -493,6 +496,21 @@ describe(blockReleaseIt, () => {
 		});
 
 		expect(creation.suggestions).toHaveLength(1);
+	});
+
+	test("with a botAppId suggestion when rulesetBypassActors has no Integration", () => {
+		const creation = testBlock(blockReleaseIt, {
+			options: {
+				...optionsBase,
+				rulesetBypassActors: [
+					{ actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always" },
+				],
+			},
+		});
+
+		expect(creation.suggestions?.at(-1)).toBe(
+			"- run `npx create-typescript-app --botAppId <app-id>` so your bot GitHub App can push release commits to main",
+		);
 	});
 
 	describe("intake", () => {

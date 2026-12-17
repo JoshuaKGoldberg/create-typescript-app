@@ -143,7 +143,6 @@ export const blockReleaseIt = base.createBlock({
 										options.workflowsVersions,
 									),
 									{
-										"continue-on-error": true,
 										env: {
 											APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
 											GH_TOKEN: "${{ steps.app-token.outputs.token }}",
@@ -151,9 +150,12 @@ export const blockReleaseIt = base.createBlock({
 										id: "bot-user",
 										if: "steps.app-token.outcome == 'success'",
 										run: [
-											'user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"',
-											'echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"',
-											'echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"',
+											'if user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"; then',
+											'  echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"',
+											'  echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"',
+											"else",
+											'  echo "::warning::Could not look up ${APP_SLUG}[bot], so release commits will be authored by ${GITHUB_ACTOR}."',
+											"fi",
 										].join("\n"),
 									},
 									{
@@ -226,7 +228,8 @@ export const blockReleaseIt = base.createBlock({
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
 				...(options.botAppId ||
-				options.rulesetBypassActors?.some(
+				!options.rulesetBypassActors ||
+				options.rulesetBypassActors.some(
 					(actor) => actor.actor_type === "Integration",
 				)
 					? []

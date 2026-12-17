@@ -15,16 +15,18 @@ jobs:
           client-id: ${{ vars.BOT_CLIENT_ID }}
           permission-contents: write
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-      - continue-on-error: true
-        env:
+      - env:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         id: bot-user
         if: steps.app-token.outcome == 'success'
         run: |-
-          user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
-          echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
-          echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+          if user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"; then
+            echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+            echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not look up ${APP_SLUG}[bot], so release commits will be authored by ${GITHUB_ACTOR}."
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0

@@ -67,7 +67,6 @@ interface WorkflowFilePermissions {
 }
 
 interface WorkflowFileStep {
-	"continue-on-error"?: boolean;
 	env?: Record<string, string>;
 	id?: string;
 	if?: string;

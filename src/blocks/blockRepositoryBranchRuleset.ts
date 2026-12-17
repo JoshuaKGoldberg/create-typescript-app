@@ -52,6 +52,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 
 function createBypassActors(options: BaseOptions) {
 	const actors: RulesetBypassActor[] = [
+		...(options.rulesetBypassActors ?? []),
 		// This *seems* to be the Repository Admin role always?
 		// https://github.com/github/rest-api-description/issues/4406
 		{
@@ -59,7 +60,6 @@ function createBypassActors(options: BaseOptions) {
 			actor_type: "RepositoryRole",
 			bypass_mode: "always",
 		},
-		...(options.rulesetBypassActors ?? []),
 	];
 
 	if (options.botAppId) {
@@ -138,10 +138,6 @@ function createTransitionRulesetRequests(
 				type: "octokit",
 			},
 		];
-	}
-
-	if (!options.rulesetBypassActors) {
-		return [];
 	}
 
 	return [

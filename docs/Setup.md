@@ -36,12 +36,12 @@ One app can be shared by all your repositories.
      - **Workflows**: Read and write, only if you have a `cta.yaml`, to push updated workflow files
    - **Where can this GitHub App be installed?**: _Only on this account_, unless organizations will install it too
 2. On the app's _General_ page, note its **App ID** and **Client ID**, then generate a private key, which downloads a `.pem` file
-3. Install the app on your account, for either _All repositories_ or just the ones that use it
-4. Add these to the repository, either on its _Settings_ > _Secrets and variables_ > _Actions_ page or with `gh`:
+3. Install the app on the account or organization that owns the repository, for either _All repositories_ or just the ones that use it
+4. Add both of these to the repository, either on its _Settings_ > _Secrets and variables_ > _Actions_ page or with `gh`:
    - A `BOT_PRIVATE_KEY` secret with the `.pem` file's contents: `gh secret set BOT_PRIVATE_KEY < path/to/key.pem`
    - A `BOT_CLIENT_ID` variable with the Client ID: `gh variable set BOT_CLIENT_ID --body <client-id>`
-5. Run `npx create-typescript-app --botAppId <app-id>` in the repository, so its `main` branch ruleset lets the app push release commits
-   - Later runs keep the app in the ruleset without needing `--botAppId` again
+5. Run `npx create-typescript-app --botAppId <app-id>` in the repository, using the numeric App ID, so its `main` branch ruleset lets the app push release commits
+   - Later runs keep the first app in the ruleset's bypass list without needing `--botAppId` again
 
 Organizations can set `BOT_PRIVATE_KEY` and `BOT_CLIENT_ID` once as organization secrets and variables instead of per repository.
 
@@ -49,7 +49,8 @@ Organizations can set `BOT_PRIVATE_KEY` and `BOT_CLIENT_ID` once as organization
 > Anyone with the private key can act as the app on every repository it's installed on.
 > Only store it in repositories you trust.
 
-Repositories without a `BOT_CLIENT_ID` variable fall back to an `ACCESS_TOKEN` secret: a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with the same permissions, for a repository admin.
+Repositories without a `BOT_CLIENT_ID` variable fall back to an `ACCESS_TOKEN` secret: a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with the same permissions, created by a repository admin so it can push to `main`.
+If `BOT_CLIENT_ID` is set but `BOT_PRIVATE_KEY` isn't, the workflows fail instead of falling back.
 That fallback will be removed in a future version.
 
 ### GitHub Apps

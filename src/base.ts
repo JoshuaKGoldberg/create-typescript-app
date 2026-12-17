@@ -65,9 +65,10 @@ export const base = createBase({
 			.describe('value to set in `package.json`\'s `"bin"` property'),
 		botAppId: z
 			.string()
+			.regex(/^\d+$/, "must be a numeric GitHub App ID, not a Client ID")
 			.optional()
 			.describe(
-				"ID of a GitHub App allowed to push release commits past the `main` branch ruleset",
+				"numeric App ID of a GitHub App allowed to push release commits past the `main` branch ruleset",
 			),
 		bundle: z
 			.boolean()

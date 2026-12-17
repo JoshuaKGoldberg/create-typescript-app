@@ -2,7 +2,7 @@ export const botRepositorySecrets = {
 	secrets: [
 		{
 			description:
-				"a private key for a GitHub App with Contents, Pull requests, and Workflows write permissions",
+				"a private key for a GitHub App with Contents write permissions, plus Pull requests and Workflows if you have a cta.yaml",
 			name: "BOT_PRIVATE_KEY",
 		},
 	],

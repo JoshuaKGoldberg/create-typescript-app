@@ -521,6 +521,21 @@ describe(blockRepositoryBranchRuleset, () => {
 		]);
 	});
 
+	test("with a rulesetId option but no rulesetBypassActors when mode is undefined", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			options: {
+				...optionsBase,
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation).toEqual({
+			suggestions: [
+				"- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run with a GitHub token that has admin access to update it",
+			],
+		});
+	});
+
 	test("with a botAppId option when mode is setup", () => {
 		const creation = testBlock(blockRepositoryBranchRuleset, {
 			mode: "setup",

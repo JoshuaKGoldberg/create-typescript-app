@@ -9,6 +9,15 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 	about: {
 		name: "Repository Branch Ruleset",
 	},
+	produce({ options }) {
+		return options.rulesetId && !options.rulesetBypassActors
+			? {
+					suggestions: [
+						`- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run with a GitHub token that has admin access to update it`,
+					],
+				}
+			: {};
+	},
 	props: {
 		requiredStatusChecks: z.array(z.string()).optional(),
 	},
@@ -43,15 +52,11 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 			],
 		};
 	},
-	// TODO: Make produce() optional, so this empty-ish produce() can be removed
-	// https://github.com/JoshuaKGoldberg/bingo/issues/295
-	produce() {
-		return {};
-	},
 });
 
 function createBypassActors(options: BaseOptions) {
-	const botAppId = options.botAppId && Number(options.botAppId);
+	const botAppId =
+		options.botAppId === undefined ? undefined : Number(options.botAppId);
 	const actors: RulesetBypassActor[] = (
 		options.rulesetBypassActors ?? []
 	).filter(
@@ -73,7 +78,7 @@ function createBypassActors(options: BaseOptions) {
 		});
 	}
 
-	if (botAppId) {
+	if (botAppId !== undefined) {
 		actors.push({
 			actor_id: botAppId,
 			actor_type: "Integration",

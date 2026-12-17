@@ -509,7 +509,7 @@ describe(blockReleaseIt, () => {
 		});
 
 		expect(creation.suggestions?.at(-1)).toBe(
-			"- run `npx create-typescript-app --botAppId <app-id>` so your bot GitHub App can push release commits to main",
+			"- if you use a bot GitHub App, run `npx create-typescript-app --botAppId <app-id>` so it can push release commits to main",
 		);
 	});
 

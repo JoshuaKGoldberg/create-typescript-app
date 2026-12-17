@@ -419,6 +419,7 @@ describe(blockRepositoryBranchRuleset, () => {
 			mode: "transition",
 			options: {
 				...optionsBase,
+				rulesetBypassActors: [],
 				rulesetId: "1234",
 			},
 			props: {
@@ -503,34 +504,125 @@ describe(blockRepositoryBranchRuleset, () => {
 		`);
 	});
 
-	test.each(["setup", "transition"] as const)(
-		"with a botAppId option when mode is %s",
-		(mode) => {
-			const creation = testBlock(blockRepositoryBranchRuleset, {
-				mode,
-				options: {
-					...optionsBase,
-					botAppId: "6254582",
-					rulesetId: "1234",
-				},
-			});
+	test("with a rulesetId option but no rulesetBypassActors when mode is transition", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				rulesetId: "1234",
+			},
+		});
 
-			expect(creation.requests?.at(-1)).toMatchObject({
-				parameters: {
-					bypass_actors: [
-						{
-							actor_id: 5,
-							actor_type: "RepositoryRole",
-							bypass_mode: "always",
-						},
-						{
-							actor_id: 6254582,
-							actor_type: "Integration",
-							bypass_mode: "always",
-						},
-					],
-				},
-			});
-		},
-	);
+		expect(creation.requests).toEqual([
+			expect.objectContaining({
+				endpoint: "DELETE /repos/{owner}/{repo}/branches/{branch}/protection",
+			}),
+		]);
+	});
+
+	test("with a botAppId option when mode is setup", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "setup",
+			options: {
+				...optionsBase,
+				botAppId: "6254582",
+			},
+		});
+
+		expect(creation.requests?.at(-1)).toMatchObject({
+			parameters: {
+				bypass_actors: [
+					{
+						actor_id: 5,
+						actor_type: "RepositoryRole",
+						bypass_mode: "always",
+					},
+					{
+						actor_id: 6254582,
+						actor_type: "Integration",
+						bypass_mode: "always",
+					},
+				],
+			},
+		});
+	});
+
+	test("with rulesetBypassActors and a botAppId option when mode is transition", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				botAppId: "6254582",
+				rulesetBypassActors: [
+					{ actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always" },
+					{
+						actor_id: 1234,
+						actor_type: "Integration",
+						bypass_mode: "pull_request",
+					},
+					{ actor_id: null, actor_type: "DeployKey", bypass_mode: "always" },
+				],
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation.requests?.at(-1)).toMatchObject({
+			endpoint: "PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}",
+			parameters: {
+				bypass_actors: [
+					{
+						actor_id: 5,
+						actor_type: "RepositoryRole",
+						bypass_mode: "always",
+					},
+					{
+						actor_id: 1234,
+						actor_type: "Integration",
+						bypass_mode: "pull_request",
+					},
+					{ actor_id: null, actor_type: "DeployKey", bypass_mode: "always" },
+					{
+						actor_id: 6254582,
+						actor_type: "Integration",
+						bypass_mode: "always",
+					},
+				],
+			},
+		});
+	});
+
+	test("with rulesetBypassActors already including the botAppId when mode is transition", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				botAppId: "6254582",
+				rulesetBypassActors: [
+					{
+						actor_id: 6254582,
+						actor_type: "Integration",
+						bypass_mode: "pull_request",
+					},
+				],
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation.requests?.at(-1)).toMatchObject({
+			parameters: {
+				bypass_actors: [
+					{
+						actor_id: 5,
+						actor_type: "RepositoryRole",
+						bypass_mode: "always",
+					},
+					{
+						actor_id: 6254582,
+						actor_type: "Integration",
+						bypass_mode: "pull_request",
+					},
+				],
+			},
+		});
+	});
 });

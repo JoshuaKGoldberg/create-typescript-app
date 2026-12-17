@@ -143,6 +143,7 @@ export const blockReleaseIt = base.createBlock({
 										options.workflowsVersions,
 									),
 									{
+										"continue-on-error": true,
 										env: {
 											APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
 											GH_TOKEN: "${{ steps.app-token.outputs.token }}",
@@ -224,6 +225,14 @@ export const blockReleaseIt = base.createBlock({
 					`- add ${options.owner}/${options.repository} and \`release.yaml\` as a Trusted Publisher on:`,
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
+				...(options.botAppId ||
+				options.rulesetBypassActors?.some(
+					(actor) => actor.actor_type === "Integration",
+				)
+					? []
+					: [
+							"- run `npx create-typescript-app --botAppId <app-id>` so your bot GitHub App can push release commits to main",
+						]),
 			],
 		};
 	},

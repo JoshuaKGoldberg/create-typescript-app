@@ -3,6 +3,7 @@ import type { CreatedOctokitRequest } from "bingo-requests";
 import { z } from "zod";
 
 import { base, BaseOptions } from "../base.ts";
+import { RulesetBypassActor } from "../schemas.ts";
 
 export const blockRepositoryBranchRuleset = base.createBlock({
 	about: {
@@ -38,24 +39,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 					silent: true,
 					type: "octokit",
 				},
-				options.rulesetId
-					? {
-							endpoint: "PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}",
-							parameters: createRulesetParameters(
-								props.requiredStatusChecks,
-								options,
-								options.rulesetId,
-							),
-							type: "octokit",
-						}
-					: {
-							endpoint: "POST /repos/{owner}/{repo}/rulesets",
-							parameters: createRulesetParameters(
-								props.requiredStatusChecks,
-								options,
-							),
-							type: "octokit",
-						},
+				...createTransitionRulesetRequests(props.requiredStatusChecks, options),
 			],
 		};
 	},
@@ -66,30 +50,43 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 	},
 });
 
+function createBypassActors(options: BaseOptions) {
+	const actors: RulesetBypassActor[] = [
+		// This *seems* to be the Repository Admin role always?
+		// https://github.com/github/rest-api-description/issues/4406
+		{
+			actor_id: 5,
+			actor_type: "RepositoryRole",
+			bypass_mode: "always",
+		},
+		...(options.rulesetBypassActors ?? []),
+	];
+
+	if (options.botAppId) {
+		actors.push({
+			actor_id: Number(options.botAppId),
+			actor_type: "Integration",
+			bypass_mode: "always",
+		});
+	}
+
+	return actors.filter(
+		(actor, index) =>
+			actors.findIndex(
+				(other) =>
+					other.actor_id === actor.actor_id &&
+					other.actor_type === actor.actor_type,
+			) === index,
+	);
+}
+
 function createRulesetParameters(
 	contexts: string[] | undefined,
 	options: BaseOptions,
 	rulesetId?: string,
 ) {
 	return {
-		bypass_actors: [
-			{
-				// This *seems* to be the Repository Admin role always?
-				// https://github.com/github/rest-api-description/issues/4406
-				actor_id: 5,
-				actor_type: "RepositoryRole",
-				bypass_mode: "always",
-			},
-			...(options.botAppId
-				? [
-						{
-							actor_id: Number(options.botAppId),
-							actor_type: "Integration",
-							bypass_mode: "always",
-						},
-					]
-				: []),
-		],
+		bypass_actors: createBypassActors(options),
 		conditions: {
 			ref_name: {
 				exclude: [],
@@ -127,4 +124,31 @@ function createRulesetParameters(
 		ruleset_id: rulesetId === undefined ? rulesetId : Number(rulesetId),
 		target: "branch",
 	} satisfies CreatedOctokitRequest["parameters"];
+}
+
+function createTransitionRulesetRequests(
+	contexts: string[] | undefined,
+	options: BaseOptions,
+): CreatedOctokitRequest[] {
+	if (!options.rulesetId) {
+		return [
+			{
+				endpoint: "POST /repos/{owner}/{repo}/rulesets",
+				parameters: createRulesetParameters(contexts, options),
+				type: "octokit",
+			},
+		];
+	}
+
+	if (!options.rulesetBypassActors) {
+		return [];
+	}
+
+	return [
+		{
+			endpoint: "PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}",
+			parameters: createRulesetParameters(contexts, options, options.rulesetId),
+			type: "octokit",
+		},
+	];
 }

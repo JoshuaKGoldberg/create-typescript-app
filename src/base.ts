@@ -9,7 +9,6 @@ import { readAccess } from "./options/readAccess.ts";
 import { readAllContributors } from "./options/readAllContributors.ts";
 import { readAuthor } from "./options/readAuthor.ts";
 import { readBin } from "./options/readBin.ts";
-import { readBotAppId } from "./options/readBotAppId.ts";
 import { readBundle } from "./options/readBundle.ts";
 import { readCodecovToken } from "./options/readCodecovToken.ts";
 import { readDescription } from "./options/readDescription.ts";
@@ -39,6 +38,7 @@ import { readReadmeFootnotes } from "./options/readReadmeFootnotes.ts";
 import { readReadmeUsage } from "./options/readReadmeUsage.ts";
 import { readRepository } from "./options/readRepository.ts";
 import { readRepoVisibility } from "./options/readRepoVisibility.ts";
+import { readRulesetBypassActors } from "./options/readRulesetBypassActors.ts";
 import { readRulesetId } from "./options/readRulesetId.ts";
 import { readTitle } from "./options/readTitle.ts";
 import { readWords } from "./options/readWords.ts";
@@ -47,6 +47,7 @@ import {
 	zContributor,
 	zDocumentation,
 	zEmails,
+	zRulesetBypassActor,
 	zWorkflowsVersions,
 } from "./schemas.ts";
 
@@ -171,6 +172,10 @@ export const base = createBase({
 		repository: z
 			.string()
 			.describe("'kebab-case' or 'PascalCase' title of the repository"),
+		rulesetBypassActors: z
+			.array(zRulesetBypassActor)
+			.optional()
+			.describe("existing bypass actors on the main branch ruleset"),
 		rulesetId: z
 			.string()
 			.optional()
@@ -210,11 +215,6 @@ export const base = createBase({
 		);
 
 		const getBin = lazyValue(async () => await readBin(getPackageData));
-
-		const getBotAppId = lazyValue(
-			async () =>
-				await readBotAppId(take, getOwner, getRepository, getRulesetId),
-		);
 
 		const getBundle = lazyValue(async () => await readBundle(take));
 
@@ -343,6 +343,16 @@ export const base = createBase({
 			async () => await readRepository(getGitDefaults, getPackageData, options),
 		);
 
+		const getRulesetBypassActors = lazyValue(
+			async () =>
+				await readRulesetBypassActors(
+					take,
+					getOwner,
+					getRepository,
+					async () => options.rulesetId ?? (await getRulesetId()),
+				),
+		);
+
 		const getRulesetId = lazyValue(
 			async () => await readRulesetId(take, getOwner, getRepository),
 		);
@@ -365,7 +375,6 @@ export const base = createBase({
 			access: getAccess,
 			author: getAuthor,
 			bin: getBin,
-			botAppId: getBotAppId,
 			bundle: getBundle,
 			codecovToken: getCodecovToken,
 			contributors: getAllContributors,
@@ -384,6 +393,7 @@ export const base = createBase({
 			pnpm: getPnpm,
 			"repo-visibility": getRepoVisibility,
 			repository: getRepository,
+			rulesetBypassActors: getRulesetBypassActors,
 			rulesetId: getRulesetId,
 			title: getTitle,
 			type: getType,

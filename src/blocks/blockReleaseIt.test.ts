@@ -135,7 +135,8 @@ describe(blockReleaseIt, () => {
 			          client-id: \${{ vars.BOT_CLIENT_ID }}
 			          permission-contents: write
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
-			      - env:
+			      - continue-on-error: true
+			        env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
 			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
 			        id: bot-user
@@ -194,6 +195,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- run \`npx create-typescript-app --botAppId <app-id>\` so your bot GitHub App can push release commits to main",
 			  ],
 			}
 		`);
@@ -333,7 +335,8 @@ describe(blockReleaseIt, () => {
 			          client-id: \${{ vars.BOT_CLIENT_ID }}
 			          permission-contents: write
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
-			      - env:
+			      - continue-on-error: true
+			        env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
 			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
 			        id: bot-user
@@ -395,6 +398,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- run \`npx create-typescript-app --botAppId <app-id>\` so your bot GitHub App can push release commits to main",
 			  ],
 			}
 		`);
@@ -471,6 +475,24 @@ describe(blockReleaseIt, () => {
 			".github",
 			".release-it.json",
 		]);
+	});
+
+	test.each([
+		["a botAppId option", { botAppId: "123" }],
+		[
+			"an Integration bypass actor",
+			{
+				rulesetBypassActors: [
+					{ actor_id: 123, actor_type: "Integration", bypass_mode: "always" },
+				],
+			},
+		],
+	])("without a botAppId suggestion with %s", (_, options) => {
+		const creation = testBlock(blockReleaseIt, {
+			options: { ...optionsBase, ...options },
+		});
+
+		expect(creation.suggestions).toHaveLength(1);
 	});
 
 	describe("intake", () => {

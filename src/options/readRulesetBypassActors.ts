@@ -1,13 +1,9 @@
 import { TakeInput } from "bingo";
 
 import { inputFromOctokit } from "../inputs/inputFromOctokit.ts";
+import { RulesetBypassActor } from "../schemas.ts";
 
-interface BypassActor {
-	actor_id: null | number;
-	actor_type: string;
-}
-
-export async function readBotAppId(
+export async function readRulesetBypassActors(
 	take: TakeInput,
 	getOwner: () => Promise<string | undefined>,
 	getRepository: () => Promise<string | undefined>,
@@ -25,11 +21,13 @@ export async function readBotAppId(
 			repo: await getRepository(),
 			ruleset_id: rulesetId,
 		},
-	})) as undefined | { bypass_actors?: BypassActor[] };
+	})) as undefined | { bypass_actors?: RulesetBypassActor[] };
 
-	const actorId = ruleset?.bypass_actors?.find(
-		(actor) => actor.actor_type === "Integration",
-	)?.actor_id;
-
-	return actorId ? String(actorId) : undefined;
+	return ruleset?.bypass_actors?.map(
+		({ actor_id, actor_type, bypass_mode }) => ({
+			actor_id,
+			actor_type,
+			bypass_mode,
+		}),
+	);
 }

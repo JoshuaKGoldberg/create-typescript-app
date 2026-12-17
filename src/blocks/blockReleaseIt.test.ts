@@ -197,6 +197,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- if you use a bot GitHub App, run \`npx create-typescript-app --botAppId <app-id>\` so it can push release commits to main",
 			  ],
 			}
 		`);
@@ -401,6 +402,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- if you use a bot GitHub App, run \`npx create-typescript-app --botAppId <app-id>\` so it can push release commits to main",
 			  ],
 			}
 		`);
@@ -480,7 +482,7 @@ describe(blockReleaseIt, () => {
 	});
 
 	test.each([
-		["no rulesetBypassActors option", {}],
+		["a rulesetId option without rulesetBypassActors", { rulesetId: "1234" }],
 		["a botAppId option", { botAppId: "123", rulesetBypassActors: [] }],
 		[
 			"an Integration bypass actor",

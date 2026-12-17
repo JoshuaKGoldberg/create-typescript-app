@@ -57,6 +57,7 @@ describe(readRulesetBypassActors, () => {
 						bypass_mode: "pull_request",
 						extra: true,
 					},
+					{ actor_type: "OrganizationAdmin", bypass_mode: "always" },
 				],
 			});
 
@@ -73,6 +74,11 @@ describe(readRulesetBypassActors, () => {
 				actor_id: 6254582,
 				actor_type: "Integration",
 				bypass_mode: "pull_request",
+			},
+			{
+				actor_id: null,
+				actor_type: "OrganizationAdmin",
+				bypass_mode: "always",
 			},
 		]);
 	});

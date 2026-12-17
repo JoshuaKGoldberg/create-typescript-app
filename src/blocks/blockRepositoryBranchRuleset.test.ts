@@ -531,7 +531,7 @@ describe(blockRepositoryBranchRuleset, () => {
 
 		expect(creation).toEqual({
 			suggestions: [
-				"- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run with a GitHub token that has admin access to update it",
+				"- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run to try again",
 			],
 		});
 	});

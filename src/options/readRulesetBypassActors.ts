@@ -21,11 +21,17 @@ export async function readRulesetBypassActors(
 			repo: await getRepository(),
 			ruleset_id: rulesetId,
 		},
-	})) as undefined | { bypass_actors?: RulesetBypassActor[] };
+	})) as
+		| undefined
+		| {
+				bypass_actors?: (Omit<RulesetBypassActor, "actor_id"> & {
+					actor_id?: null | number;
+				})[];
+		  };
 
 	return ruleset?.bypass_actors?.map(
 		({ actor_id, actor_type, bypass_mode }) => ({
-			actor_id,
+			actor_id: actor_id ?? null,
 			actor_type,
 			bypass_mode,
 		}),

@@ -228,8 +228,8 @@ export const blockReleaseIt = base.createBlock({
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
 				...(options.botAppId ||
-				!options.rulesetBypassActors ||
-				options.rulesetBypassActors.some(
+				(options.rulesetId && !options.rulesetBypassActors) ||
+				options.rulesetBypassActors?.some(
 					(actor) => actor.actor_type === "Integration",
 				)
 					? []

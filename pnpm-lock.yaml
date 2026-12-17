@@ -213,8 +213,8 @@ importers:
         specifier: ^10.0.1
         version: 10.2.1
       git-url-parse:
-        specifier: ^16.1.0
-        version: 16.1.1
+        specifier: ^17.0.0
+        version: 17.0.0
       github-default-labels:
         specifier: ^0.1.1
         version: 0.1.2

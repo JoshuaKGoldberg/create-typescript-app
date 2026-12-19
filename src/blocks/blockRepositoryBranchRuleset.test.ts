@@ -531,7 +531,7 @@ describe(blockRepositoryBranchRuleset, () => {
 
 		expect(creation).toEqual({
 			suggestions: [
-				"- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run to try again",
+				"- the main branch ruleset was left unchanged because its bypass list couldn't be read; re-run with admin access to the repository to update it",
 			],
 		});
 	});
@@ -547,7 +547,7 @@ describe(blockRepositoryBranchRuleset, () => {
 
 		expect(creation).toEqual({
 			suggestions: [
-				"- the main branch ruleset was left unchanged because its bypass list couldn't be read, so GitHub App 6254582 wasn't added to it; re-run to try again",
+				"- the main branch ruleset was left unchanged because its bypass list couldn't be read, so GitHub App 6254582 wasn't added to it; re-run with admin access to the repository to update it",
 			],
 		});
 	});

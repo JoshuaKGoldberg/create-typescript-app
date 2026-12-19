@@ -5,7 +5,7 @@ export const appTokenOrAccessToken =
 	"${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}";
 
 export function createAppTokenStep(
-	permissions: string[],
+	permissions: ("contents" | "pull-requests" | "workflows")[],
 	workflowsVersions: undefined | WorkflowsVersions,
 	condition?: string,
 ) {

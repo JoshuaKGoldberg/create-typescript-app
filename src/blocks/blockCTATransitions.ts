@@ -1,7 +1,6 @@
 import { base } from "../base.ts";
 import { packageData } from "../data/packageData.ts";
 import {
-	appTokenCondition,
 	appTokenOrAccessToken,
 	createAppTokenStep,
 } from "./actions/appToken.ts";
@@ -154,9 +153,9 @@ export const blockCTATransitions = base.createBlock({
 								},
 								steps: [
 									createAppTokenStep(
-										`${transitionCondition} && ${appTokenCondition}`,
 										["contents", "pull-requests", "workflows"],
 										options.workflowsVersions,
+										transitionCondition,
 									),
 									{
 										id: "checkout",

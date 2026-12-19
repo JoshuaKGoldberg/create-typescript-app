@@ -4,16 +4,14 @@ import { resolveUses } from "./resolveUses.ts";
 export const appTokenOrAccessToken =
 	"${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}";
 
-export const appTokenCondition = "vars.BOT_CLIENT_ID != ''";
-
 export function createAppTokenStep(
-	condition: string,
 	permissions: string[],
 	workflowsVersions: undefined | WorkflowsVersions,
+	condition?: string,
 ) {
 	return {
 		id: "app-token",
-		if: condition,
+		if: [condition, "vars.BOT_CLIENT_ID != ''"].filter(Boolean).join(" && "),
 		uses: resolveUses(
 			"actions/create-github-app-token",
 			"v3.4.0",

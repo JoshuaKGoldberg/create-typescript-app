@@ -10,7 +10,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		name: "Repository Branch Ruleset",
 	},
 	produce({ options }) {
-		return options.rulesetId && !options.rulesetBypassActors
+		return isRulesetUnreadable(options)
 			? {
 					suggestions: [
 						[
@@ -60,6 +60,10 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		};
 	},
 });
+
+export function isRulesetUnreadable(options: BaseOptions) {
+	return !!options.rulesetId && !options.rulesetBypassActors;
+}
 
 function createBypassActors(options: BaseOptions) {
 	const botAppId =
@@ -156,7 +160,7 @@ function createTransitionRulesetRequests(
 		];
 	}
 
-	if (!options.rulesetBypassActors) {
+	if (isRulesetUnreadable(options)) {
 		return [];
 	}
 

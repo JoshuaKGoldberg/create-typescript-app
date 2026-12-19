@@ -5,7 +5,6 @@ import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
 import { isPlainObject } from "../utils/isPlainObject.ts";
 import {
-	appTokenCondition,
 	appTokenOrAccessToken,
 	createAppTokenStep,
 } from "./actions/appToken.ts";
@@ -14,6 +13,7 @@ import { resolveUses } from "./actions/resolveUses.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockREADME } from "./blockREADME.ts";
+import { isRulesetUnreadable } from "./blockRepositoryBranchRuleset.ts";
 import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { withPreviously } from "./files/withPreviously.ts";
@@ -137,11 +137,7 @@ export const blockReleaseIt = base.createBlock({
 									"id-token": "write",
 								},
 								steps: [
-									createAppTokenStep(
-										appTokenCondition,
-										["contents"],
-										options.workflowsVersions,
-									),
+									createAppTokenStep(["contents"], options.workflowsVersions),
 									{
 										env: {
 											APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
@@ -228,7 +224,7 @@ export const blockReleaseIt = base.createBlock({
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
 				...(options.botAppId ||
-				(options.rulesetId && !options.rulesetBypassActors) ||
+				isRulesetUnreadable(options) ||
 				options.rulesetBypassActors?.some(
 					(actor) => actor.actor_type === "Integration",
 				)

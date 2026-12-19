@@ -12,6 +12,8 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		requiredStatusChecks: z.array(z.string()).optional(),
 	},
 	setup({ options, props }) {
+		const isPrivate = options["repo-visibility"] === "private";
+
 		return {
 			requests: [
 				{
@@ -20,12 +22,16 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 						props.requiredStatusChecks,
 						options,
 					),
+					...(isPrivate && { silent: true }),
 					type: "octokit",
 				},
 			],
+			suggestions: getPrivateSuggestions(isPrivate, options),
 		};
 	},
 	transition({ options, props }) {
+		const isPrivate = options["repo-visibility"] === "private";
+
 		return {
 			requests: [
 				{
@@ -46,6 +52,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 								options,
 								options.rulesetId,
 							),
+							...(isPrivate && { silent: true }),
 							type: "octokit",
 						}
 					: {
@@ -54,9 +61,11 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 								props.requiredStatusChecks,
 								options,
 							),
+							...(isPrivate && { silent: true }),
 							type: "octokit",
 						},
 			],
+			suggestions: getPrivateSuggestions(isPrivate, options),
 		};
 	},
 	// TODO: Make produce() optional, so this empty-ish produce() can be removed
@@ -118,4 +127,15 @@ function createRulesetParameters(
 		ruleset_id: rulesetId === undefined ? rulesetId : Number(rulesetId),
 		target: "branch",
 	} satisfies CreatedOctokitRequest["parameters"];
+}
+
+function getPrivateSuggestions(isPrivate: boolean, options: BaseOptions) {
+	return isPrivate
+		? [
+				[
+					"- private repositories need a paid GitHub plan for rulesets, so check for or add the main branch ruleset on:",
+					`   https://github.com/${options.owner}/${options.repository}/settings/rules`,
+				].join("\n"),
+			]
+		: undefined;
 }

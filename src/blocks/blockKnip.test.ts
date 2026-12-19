@@ -39,7 +39,7 @@ describe(blockKnip, () => {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and production code that imports \`devDependencies\` at runtime",
 			              ],
 			            },
 			          },
@@ -78,7 +78,7 @@ describe(blockKnip, () => {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:production": "knip --strict",
 			          },
 			        },
 			      },
@@ -143,7 +143,7 @@ describe(blockKnip, () => {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and production code that imports \`devDependencies\` at runtime",
 			              ],
 			            },
 			          },
@@ -182,7 +182,7 @@ describe(blockKnip, () => {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:production": "knip --strict",
 			          },
 			        },
 			      },
@@ -267,7 +267,7 @@ export default {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and production code that imports \`devDependencies\` at runtime",
 			              ],
 			            },
 			          },
@@ -306,7 +306,7 @@ export default {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:production": "knip --strict",
 			          },
 			        },
 			      },

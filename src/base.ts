@@ -38,6 +38,7 @@ import { readReadmeFootnotes } from "./options/readReadmeFootnotes.ts";
 import { readReadmeUsage } from "./options/readReadmeUsage.ts";
 import { readRepository } from "./options/readRepository.ts";
 import { readRepoVisibility } from "./options/readRepoVisibility.ts";
+import { readRulesetBypassActors } from "./options/readRulesetBypassActors.ts";
 import { readRulesetId } from "./options/readRulesetId.ts";
 import { readTitle } from "./options/readTitle.ts";
 import { readWords } from "./options/readWords.ts";
@@ -46,6 +47,7 @@ import {
 	zContributor,
 	zDocumentation,
 	zEmails,
+	zRulesetBypassActor,
 	zWorkflowsVersions,
 } from "./schemas.ts";
 
@@ -62,6 +64,16 @@ export const base = createBase({
 			.union([z.string(), z.record(z.string(), z.string())])
 			.optional()
 			.describe('value to set in `package.json`\'s `"bin"` property'),
+		botAppId: z
+			.string()
+			.regex(
+				/^[1-9]\d{0,14}$/,
+				"must be a numeric GitHub App ID, not a Client ID",
+			)
+			.optional()
+			.describe(
+				"numeric App ID of a GitHub App allowed to push release commits past the `main` branch ruleset",
+			),
 		bundle: z
 			.boolean()
 			.optional()
@@ -163,6 +175,10 @@ export const base = createBase({
 		repository: z
 			.string()
 			.describe("'kebab-case' or 'PascalCase' title of the repository"),
+		rulesetBypassActors: z
+			.array(zRulesetBypassActor)
+			.optional()
+			.describe("existing bypass actors on the main branch ruleset"),
 		rulesetId: z
 			.string()
 			.optional()
@@ -330,6 +346,16 @@ export const base = createBase({
 			async () => await readRepository(getGitDefaults, getPackageData, options),
 		);
 
+		const getRulesetBypassActors = lazyValue(
+			async () =>
+				await readRulesetBypassActors(
+					take,
+					getOwner,
+					getRepository,
+					async () => options.rulesetId ?? (await getRulesetId()),
+				),
+		);
+
 		const getRulesetId = lazyValue(
 			async () => await readRulesetId(take, getOwner, getRepository),
 		);
@@ -370,6 +396,7 @@ export const base = createBase({
 			pnpm: getPnpm,
 			"repo-visibility": getRepoVisibility,
 			repository: getRepository,
+			rulesetBypassActors: getRulesetBypassActors,
 			rulesetId: getRulesetId,
 			title: getTitle,
 			type: getType,

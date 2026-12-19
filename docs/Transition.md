@@ -22,7 +22,7 @@ For example, if the repository previously used Jest for testing:
 - A `vitest.config.ts` file will be created
 - You'll need to manually migrate existing test files to Vitest, following [Vitest's _Migrating from Jest_ guide](https://vitest.dev/guide/migration/jest)
 
-You'll then need to do some [manual setup](./Setup.md#app-and-token-permissions) for a token, GitHub apps, and npm publishing.
+You'll then need to do some [manual setup](./Setup.md#app-and-token-permissions) for a bot app, GitHub apps, and npm publishing.
 
 Your repository will then have an approximate copy of this template's tooling ready for you to review!
 Hooray! 🥳

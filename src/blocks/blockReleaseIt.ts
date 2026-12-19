@@ -4,10 +4,17 @@ import { base } from "../base.ts";
 import { getPackageDependencies } from "../data/packageData.ts";
 import { formatFile } from "../utils/formatFile.ts";
 import { isPlainObject } from "../utils/isPlainObject.ts";
+import {
+	appTokenOrAccessToken,
+	createAppTokenStep,
+	createBotUserStep,
+} from "./actions/appToken.ts";
+import { botRepositorySecrets } from "./actions/botRepositorySecrets.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockREADME } from "./blockREADME.ts";
+import { mayNeedBotAppId } from "./blockRepositoryBranchRuleset.ts";
 import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { withPreviously } from "./files/withPreviously.ts";
@@ -68,14 +75,7 @@ export const blockReleaseIt = base.createBlock({
 						},
 					],
 				}),
-				blockRepositorySecrets({
-					secrets: [
-						{
-							description: "a GitHub PAT with repo and workflow permissions",
-							name: "ACCESS_TOKEN",
-						},
-					],
-				}),
+				blockRepositorySecrets(botRepositorySecrets),
 			],
 			files: {
 				".github": {
@@ -138,6 +138,8 @@ export const blockReleaseIt = base.createBlock({
 									"id-token": "write",
 								},
 								steps: [
+									createAppTokenStep(["contents"], options.workflowsVersions),
+									createBotUserStep(),
 									{
 										uses: resolveUses(
 											"actions/checkout",
@@ -149,7 +151,7 @@ export const blockReleaseIt = base.createBlock({
 											"fetch-depth": 0,
 											"persist-credentials": true,
 											ref: "main",
-											token: "${{ secrets.ACCESS_TOKEN }}",
+											token: appTokenOrAccessToken,
 										},
 									},
 									{
@@ -160,7 +162,7 @@ export const blockReleaseIt = base.createBlock({
 										.map(({ run }) => ({ run })),
 									{
 										env: {
-											GITHUB_TOKEN: "${{ secrets.ACCESS_TOKEN }}",
+											GITHUB_TOKEN: appTokenOrAccessToken,
 										},
 										uses: resolveUses(
 											"JoshuaKGoldberg/release-it-action",
@@ -168,6 +170,10 @@ export const blockReleaseIt = base.createBlock({
 											options.workflowsVersions,
 											"c8081a3d2382b75d5fd1315443c095d7f95fd146",
 										),
+										with: {
+											"git-user-email": "${{ steps.bot-user.outputs.email }}",
+											"git-user-name": "${{ steps.bot-user.outputs.name }}",
+										},
 									},
 								],
 							}),
@@ -203,6 +209,11 @@ export const blockReleaseIt = base.createBlock({
 					`- add ${options.owner}/${options.repository} and \`release.yaml\` as a Trusted Publisher on:`,
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
+				...(mayNeedBotAppId(options)
+					? [
+							"- if you use a bot GitHub App, run `npx create-typescript-app --botAppId <app-id>` so it can push release commits to main",
+						]
+					: []),
 			],
 		};
 	},

@@ -64,8 +64,14 @@ describe(blockReleaseIt, () => {
 			      "props": {
 			        "secrets": [
 			          {
-			            "description": "a GitHub PAT with repo and workflow permissions",
-			            "name": "ACCESS_TOKEN",
+			            "description": "a private key for a GitHub App with Contents write permissions, plus Pull requests and Workflows if you have a cta.yaml",
+			            "name": "BOT_PRIVATE_KEY",
+			          },
+			        ],
+			        "variables": [
+			          {
+			            "description": "the Client ID of that GitHub App",
+			            "name": "BOT_CLIENT_ID",
 			          },
 			        ],
 			      },
@@ -122,16 +128,38 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
+			      - id: app-token
+			        if: vars.BOT_CLIENT_ID != ''
+			        uses: actions/create-github-app-token@v3.4.0
+			        with:
+			          client-id: \${{ vars.BOT_CLIENT_ID }}
+			          permission-contents: write
+			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
+			      - env:
+			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
+			          GH_TOKEN: \${{ github.token }}
+			        id: bot-user
+			        if: steps.app-token.outcome == 'success'
+			        run: |-
+			          if user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"; then
+			            echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			            echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          else
+			            echo "::warning::Could not look up \${APP_SLUG}[bot], so release commits will be authored by \${GITHUB_ACTOR}."
+			          fi
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
 			          ref: main
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - uses: ./.github/actions/prepare
 			      - env:
-			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
+			          GITHUB_TOKEN: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
+			        with:
+			          git-user-email: \${{ steps.bot-user.outputs.email }}
+			          git-user-name: \${{ steps.bot-user.outputs.name }}
 
 			name: Release
 
@@ -169,6 +197,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- if you use a bot GitHub App, run \`npx create-typescript-app --botAppId <app-id>\` so it can push release commits to main",
 			  ],
 			}
 		`);
@@ -237,8 +266,14 @@ describe(blockReleaseIt, () => {
 			      "props": {
 			        "secrets": [
 			          {
-			            "description": "a GitHub PAT with repo and workflow permissions",
-			            "name": "ACCESS_TOKEN",
+			            "description": "a private key for a GitHub App with Contents write permissions, plus Pull requests and Workflows if you have a cta.yaml",
+			            "name": "BOT_PRIVATE_KEY",
+			          },
+			        ],
+			        "variables": [
+			          {
+			            "description": "the Client ID of that GitHub App",
+			            "name": "BOT_CLIENT_ID",
 			          },
 			        ],
 			      },
@@ -295,19 +330,41 @@ describe(blockReleaseIt, () => {
 			      id-token: write
 			    runs-on: ubuntu-latest
 			    steps:
+			      - id: app-token
+			        if: vars.BOT_CLIENT_ID != ''
+			        uses: actions/create-github-app-token@v3.4.0
+			        with:
+			          client-id: \${{ vars.BOT_CLIENT_ID }}
+			          permission-contents: write
+			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
+			      - env:
+			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
+			          GH_TOKEN: \${{ github.token }}
+			        id: bot-user
+			        if: steps.app-token.outcome == 'success'
+			        run: |-
+			          if user_id="$(gh api "/users/\${APP_SLUG}[bot]" --jq .id)"; then
+			            echo "email=\${user_id}+\${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
+			            echo "name=\${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+			          else
+			            echo "::warning::Could not look up \${APP_SLUG}[bot], so release commits will be authored by \${GITHUB_ACTOR}."
+			          fi
 			      - uses: actions/checkout@v7
 			        with:
 			          fetch-depth: 0
 			          persist-credentials: true
 			          ref: main
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - uses: ./.github/actions/prepare
 			      - run: zero
 			      - run: one
 			      - run: two
 			      - env:
-			          GITHUB_TOKEN: \${{ secrets.ACCESS_TOKEN }}
+			          GITHUB_TOKEN: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			        uses: JoshuaKGoldberg/release-it-action@v0.6.4
+			        with:
+			          git-user-email: \${{ steps.bot-user.outputs.email }}
+			          git-user-name: \${{ steps.bot-user.outputs.name }}
 
 			name: Release
 
@@ -345,6 +402,7 @@ describe(blockReleaseIt, () => {
 			  "suggestions": [
 			    "- add test-owner/test-repository and \`release.yaml\` as a Trusted Publisher on:
 			   https://www.npmjs.com/package/test-repository/access",
+			    "- if you use a bot GitHub App, run \`npx create-typescript-app --botAppId <app-id>\` so it can push release commits to main",
 			  ],
 			}
 		`);
@@ -421,6 +479,40 @@ describe(blockReleaseIt, () => {
 			".github",
 			".release-it.json",
 		]);
+	});
+
+	test.each([
+		["a rulesetId option without rulesetBypassActors", { rulesetId: "1234" }],
+		["a botAppId option", { botAppId: "123", rulesetBypassActors: [] }],
+		[
+			"an Integration bypass actor",
+			{
+				rulesetBypassActors: [
+					{ actor_id: 123, actor_type: "Integration", bypass_mode: "always" },
+				],
+			},
+		],
+	])("without a botAppId suggestion with %s", (_, options) => {
+		const creation = testBlock(blockReleaseIt, {
+			options: { ...optionsBase, ...options },
+		});
+
+		expect(creation.suggestions).toHaveLength(1);
+	});
+
+	test("with a botAppId suggestion when rulesetBypassActors has no Integration", () => {
+		const creation = testBlock(blockReleaseIt, {
+			options: {
+				...optionsBase,
+				rulesetBypassActors: [
+					{ actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always" },
+				],
+			},
+		});
+
+		expect(creation.suggestions?.at(-1)).toBe(
+			"- if you use a bot GitHub App, run `npx create-typescript-app --botAppId <app-id>` so it can push release commits to main",
+		);
 	});
 
 	describe("intake", () => {

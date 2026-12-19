@@ -32,8 +32,15 @@ describe(blockCTATransitions, () => {
 			blockRepositorySecrets({
 				secrets: [
 					{
-						description: "a GitHub PAT with repo and workflow permissions",
-						name: "ACCESS_TOKEN",
+						description:
+							"a private key for a GitHub App with Contents write permissions, plus Pull requests and Workflows if you have a cta.yaml",
+						name: "BOT_PRIVATE_KEY",
+					},
+				],
+				variables: [
+					{
+						description: "the Client ID of that GitHub App",
+						name: "BOT_CLIENT_ID",
 					},
 				],
 			}),
@@ -48,7 +55,7 @@ describe(blockCTATransitions, () => {
 
 			inputs:
 			  token:
-			    description: GitHub personal access token with repo, workflow, and read:org permissions.
+			    description: GitHub token with contents, pull requests, and workflows write permissions.
 			    required: true
 
 			name: Transition
@@ -110,6 +117,15 @@ describe(blockCTATransitions, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
+			      - id: app-token
+			        if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app') && vars.BOT_CLIENT_ID != ''
+			        uses: actions/create-github-app-token@v3.4.0
+			        with:
+			          client-id: \${{ vars.BOT_CLIENT_ID }}
+			          permission-contents: write
+			          permission-pull-requests: write
+			          permission-workflows: write
+			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
 			      - id: checkout
 			        if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')
 			        uses: actions/checkout@v7
@@ -118,11 +134,11 @@ describe(blockCTATransitions, () => {
 			          persist-credentials: true
 			          ref: \${{github.event.pull_request.head.ref}}
 			          repository: \${{github.event.pull_request.head.repo.full_name}}
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - if: steps.checkout.outcome != 'skipped'
 			        uses: ./.github/actions/transition
 			        with:
-			          token: \${{ secrets.ACCESS_TOKEN }}
+			          token: \${{ steps.app-token.outputs.token || secrets.ACCESS_TOKEN }}
 			      - if: steps.checkout.outcome == 'skipped'
 			        run: echo 'Skipping transition mode because the PR does not appear to be an update to create-typescript-app from a branch in this repository.'
 

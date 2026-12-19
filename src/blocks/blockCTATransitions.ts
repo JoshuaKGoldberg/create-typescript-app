@@ -1,5 +1,10 @@
 import { base } from "../base.ts";
 import { packageData } from "../data/packageData.ts";
+import {
+	appTokenOrAccessToken,
+	createAppTokenStep,
+} from "./actions/appToken.ts";
+import { botRepositorySecrets } from "./actions/botRepositorySecrets.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
@@ -8,6 +13,9 @@ import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { formatYaml } from "./files/formatYaml.ts";
 import { withPreviously } from "./files/withPreviously.ts";
+
+const transitionCondition =
+	"github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')";
 
 export const blockCTATransitions = base.createBlock({
 	about: {
@@ -29,14 +37,7 @@ export const blockCTATransitions = base.createBlock({
 				blockRepositoryBranchRuleset({
 					requiredStatusChecks: ["Transition"],
 				}),
-				blockRepositorySecrets({
-					secrets: [
-						{
-							description: "a GitHub PAT with repo and workflow permissions",
-							name: "ACCESS_TOKEN",
-						},
-					],
-				}),
+				blockRepositorySecrets(botRepositorySecrets),
 			],
 			files: {
 				".github": {
@@ -48,7 +49,7 @@ export const blockCTATransitions = base.createBlock({
 									inputs: {
 										token: {
 											description:
-												"GitHub personal access token with repo, workflow, and read:org permissions.",
+												"GitHub token with contents, pull requests, and workflows write permissions.",
 											required: true,
 										},
 									},
@@ -151,9 +152,14 @@ export const blockCTATransitions = base.createBlock({
 									"pull-requests": "write",
 								},
 								steps: [
+									createAppTokenStep(
+										["contents", "pull-requests", "workflows"],
+										options.workflowsVersions,
+										transitionCondition,
+									),
 									{
 										id: "checkout",
-										if: "github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/') && contains(github.event.pull_request.title, 'create-typescript-app')",
+										if: transitionCondition,
 										uses: resolveUses(
 											"actions/checkout",
 											"v7",
@@ -166,14 +172,14 @@ export const blockCTATransitions = base.createBlock({
 											ref: "${{github.event.pull_request.head.ref}}",
 											repository:
 												"${{github.event.pull_request.head.repo.full_name}}",
-											token: "${{ secrets.ACCESS_TOKEN }}",
+											token: appTokenOrAccessToken,
 										},
 									},
 									{
 										if: "steps.checkout.outcome != 'skipped'",
 										uses: "./.github/actions/transition",
 										with: {
-											token: "${{ secrets.ACCESS_TOKEN }}",
+											token: appTokenOrAccessToken,
 										},
 									},
 									{

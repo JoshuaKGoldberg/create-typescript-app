@@ -41,3 +41,11 @@ const zWorkflowVersions = z.record(z.string(), zWorkflowVersion);
 export const zWorkflowsVersions = z.record(z.string(), zWorkflowVersions);
 
 export type WorkflowsVersions = z.infer<typeof zWorkflowsVersions>;
+
+export const zRulesetBypassActor = z.object({
+	actor_id: z.number().nullable(),
+	actor_type: z.string(),
+	bypass_mode: z.string(),
+});
+
+export type RulesetBypassActor = z.infer<typeof zRulesetBypassActor>;

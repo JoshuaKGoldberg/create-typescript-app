@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.91.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.2...2.91.0) (2026-12-19)
+
+### Features
+
+- suggest adding the main branch ruleset on private repositories ([#2895](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2895)) ([335edd9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/335edd9b0f65f5607173b5d84c9bef28c9f6da74)), closes [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618), references [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618)
+
 ## [2.90.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.1...2.90.2) (2026-12-17)
 
 ### Bug Fixes

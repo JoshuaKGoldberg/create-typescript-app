@@ -23,6 +23,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 					type: "octokit",
 				},
 			],
+			suggestions: getPrivateSuggestions(options),
 		};
 	},
 	transition({ options, props }) {
@@ -57,6 +58,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 							type: "octokit",
 						},
 			],
+			suggestions: getPrivateSuggestions(options),
 		};
 	},
 	// TODO: Make produce() optional, so this empty-ish produce() can be removed
@@ -118,4 +120,15 @@ function createRulesetParameters(
 		ruleset_id: rulesetId === undefined ? rulesetId : Number(rulesetId),
 		target: "branch",
 	} satisfies CreatedOctokitRequest["parameters"];
+}
+
+function getPrivateSuggestions(options: BaseOptions) {
+	return options["repo-visibility"] === "private" && !options.rulesetId
+		? [
+				[
+					"- if creating the main branch ruleset failed, private repositories need a paid GitHub plan for rulesets; after upgrading, add it on:",
+					`   https://github.com/${options.owner}/${options.repository}/settings/rules`,
+				].join("\n"),
+			]
+		: undefined;
 }

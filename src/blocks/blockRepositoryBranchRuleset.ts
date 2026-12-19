@@ -123,7 +123,7 @@ function createRulesetParameters(
 }
 
 function getPrivateSuggestions(options: BaseOptions) {
-	return options["repo-visibility"] === "private"
+	return options["repo-visibility"] === "private" && !options.rulesetId
 		? [
 				[
 					"- if creating the main branch ruleset failed, private repositories need a paid GitHub plan for rulesets; after upgrading, add it on:",

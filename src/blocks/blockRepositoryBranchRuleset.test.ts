@@ -537,4 +537,17 @@ describe(blockRepositoryBranchRuleset, () => {
 			expect(creation.suggestions).toBeUndefined();
 		},
 	);
+
+	test("without suggestions when repo-visibility is private and a rulesetId option exists", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				"repo-visibility": "private",
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation.suggestions).toBeUndefined();
+	});
 });

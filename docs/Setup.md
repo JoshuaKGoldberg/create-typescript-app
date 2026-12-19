@@ -37,11 +37,12 @@ One app can be shared by all your repositories.
      - If you add a `cta.yaml` later, give the app the Pull requests and Workflows permissions first, or the _CTA_ workflow fails
    - **Where can this GitHub App be installed?**: _Only on this account_, unless organizations will install it too
 2. On the app's _General_ page, note its **App ID** and **Client ID**, then generate a private key, which downloads a `.pem` file
-3. Install the app on the account or organization that owns the repository, for either _All repositories_ or just the ones that use it
+3. Install the app on the account or organization that owns the repository, for either _All repositories_ or just the ones that use it, including this one
 4. Add both of these to the repository, either on its _Settings_ > _Secrets and variables_ > _Actions_ page or with `gh`:
    - A `BOT_PRIVATE_KEY` secret with the `.pem` file's contents: `gh secret set BOT_PRIVATE_KEY < path/to/key.pem`
    - A `BOT_CLIENT_ID` variable with the Client ID: `gh variable set BOT_CLIENT_ID --body <client-id>`
 5. Run `npx create-typescript-app --botAppId <app-id>` in the repository, using the numeric App ID, so its `main` branch ruleset lets the app push release commits
+   - Alternatively, add the app to the bypass list of the `main` ruleset on the repository's _Settings_ > _Rules_ > _Rulesets_ page
    - Later runs keep the ruleset's existing bypass list, so you don't need `--botAppId` again
    - If you replace the app, remove the old one from the ruleset's bypass list on the repository's _Settings_ > _Rules_ > _Rulesets_ page
 

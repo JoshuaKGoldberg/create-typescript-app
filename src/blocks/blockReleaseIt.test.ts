@@ -137,7 +137,7 @@ describe(blockReleaseIt, () => {
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
 			      - env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
-			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
+			          GH_TOKEN: \${{ github.token }}
 			        id: bot-user
 			        if: steps.app-token.outcome == 'success'
 			        run: |-
@@ -339,7 +339,7 @@ describe(blockReleaseIt, () => {
 			          private-key: \${{ secrets.BOT_PRIVATE_KEY }}
 			      - env:
 			          APP_SLUG: \${{ steps.app-token.outputs.app-slug }}
-			          GH_TOKEN: \${{ steps.app-token.outputs.token }}
+			          GH_TOKEN: \${{ github.token }}
 			        id: bot-user
 			        if: steps.app-token.outcome == 'success'
 			        run: |-

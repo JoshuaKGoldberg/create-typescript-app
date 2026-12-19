@@ -12,8 +12,6 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		requiredStatusChecks: z.array(z.string()).optional(),
 	},
 	setup({ options, props }) {
-		const isPrivate = options["repo-visibility"] === "private";
-
 		return {
 			requests: [
 				{
@@ -22,16 +20,13 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 						props.requiredStatusChecks,
 						options,
 					),
-					...(isPrivate && { silent: true }),
 					type: "octokit",
 				},
 			],
-			suggestions: getPrivateSuggestions(isPrivate, options),
+			suggestions: getPrivateSuggestions(options),
 		};
 	},
 	transition({ options, props }) {
-		const isPrivate = options["repo-visibility"] === "private";
-
 		return {
 			requests: [
 				{
@@ -52,7 +47,6 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 								options,
 								options.rulesetId,
 							),
-							...(isPrivate && { silent: true }),
 							type: "octokit",
 						}
 					: {
@@ -61,11 +55,10 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 								props.requiredStatusChecks,
 								options,
 							),
-							...(isPrivate && { silent: true }),
 							type: "octokit",
 						},
 			],
-			suggestions: getPrivateSuggestions(isPrivate, options),
+			suggestions: getPrivateSuggestions(options),
 		};
 	},
 	// TODO: Make produce() optional, so this empty-ish produce() can be removed
@@ -129,11 +122,11 @@ function createRulesetParameters(
 	} satisfies CreatedOctokitRequest["parameters"];
 }
 
-function getPrivateSuggestions(isPrivate: boolean, options: BaseOptions) {
-	return isPrivate
+function getPrivateSuggestions(options: BaseOptions) {
+	return options["repo-visibility"] === "private"
 		? [
 				[
-					"- private repositories need a paid GitHub plan for rulesets, so check for or add the main branch ruleset on:",
+					"- if creating the main branch ruleset failed, private repositories need a paid GitHub plan for rulesets; after upgrading, add it on:",
 					`   https://github.com/${options.owner}/${options.repository}/settings/rules`,
 				].join("\n"),
 			]

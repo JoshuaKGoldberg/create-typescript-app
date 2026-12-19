@@ -7,13 +7,14 @@ import { isPlainObject } from "../utils/isPlainObject.ts";
 import {
 	appTokenOrAccessToken,
 	createAppTokenStep,
+	createBotUserStep,
 } from "./actions/appToken.ts";
 import { botRepositorySecrets } from "./actions/botRepositorySecrets.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockREADME } from "./blockREADME.ts";
-import { isRulesetUnreadable } from "./blockRepositoryBranchRuleset.ts";
+import { mayNeedBotAppId } from "./blockRepositoryBranchRuleset.ts";
 import { blockRepositorySecrets } from "./blockRepositorySecrets.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { withPreviously } from "./files/withPreviously.ts";
@@ -138,22 +139,7 @@ export const blockReleaseIt = base.createBlock({
 								},
 								steps: [
 									createAppTokenStep(["contents"], options.workflowsVersions),
-									{
-										env: {
-											APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
-											GH_TOKEN: "${{ steps.app-token.outputs.token }}",
-										},
-										id: "bot-user",
-										if: "steps.app-token.outcome == 'success'",
-										run: [
-											'if user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"; then',
-											'  echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"',
-											'  echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"',
-											"else",
-											'  echo "::warning::Could not look up ${APP_SLUG}[bot], so release commits will be authored by ${GITHUB_ACTOR}."',
-											"fi",
-										].join("\n"),
-									},
+									createBotUserStep(),
 									{
 										uses: resolveUses(
 											"actions/checkout",
@@ -223,15 +209,11 @@ export const blockReleaseIt = base.createBlock({
 					`- add ${options.owner}/${options.repository} and \`release.yaml\` as a Trusted Publisher on:`,
 					`   https://www.npmjs.com/package/${packageName}/access`,
 				].join("\n"),
-				...(options.botAppId ||
-				isRulesetUnreadable(options) ||
-				options.rulesetBypassActors?.some(
-					(actor) => actor.actor_type === "Integration",
-				)
-					? []
-					: [
+				...(mayNeedBotAppId(options)
+					? [
 							"- if you use a bot GitHub App, run `npx create-typescript-app --botAppId <app-id>` so it can push release commits to main",
-						]),
+						]
+					: []),
 			],
 		};
 	},

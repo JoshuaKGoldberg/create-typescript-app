@@ -27,3 +27,22 @@ export function createAppTokenStep(
 		},
 	};
 }
+
+export function createBotUserStep() {
+	return {
+		env: {
+			APP_SLUG: "${{ steps.app-token.outputs.app-slug }}",
+			GH_TOKEN: "${{ steps.app-token.outputs.token }}",
+		},
+		id: "bot-user",
+		if: "steps.app-token.outcome == 'success'",
+		run: [
+			'if user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"; then',
+			'  echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"',
+			'  echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"',
+			"else",
+			'  echo "::warning::Could not look up ${APP_SLUG}[bot], so release commits will be authored by ${GITHUB_ACTOR}."',
+			"fi",
+		].join("\n"),
+	};
+}

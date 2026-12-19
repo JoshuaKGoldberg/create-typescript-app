@@ -13,14 +13,7 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 		return isRulesetUnreadable(options)
 			? {
 					suggestions: [
-						[
-							"- the main branch ruleset was left unchanged because its bypass list couldn't be read",
-							options.botAppId &&
-								`, so GitHub App ${options.botAppId} wasn't added to it`,
-							"; re-run to try again",
-						]
-							.filter(Boolean)
-							.join(""),
+						`- the main branch ruleset was left unchanged because its bypass list couldn't be read${options.botAppId ? `, so GitHub App ${options.botAppId} wasn't added to it` : ""}; re-run to try again`,
 					],
 				}
 			: {};
@@ -61,8 +54,14 @@ export const blockRepositoryBranchRuleset = base.createBlock({
 	},
 });
 
-export function isRulesetUnreadable(options: BaseOptions) {
-	return !!options.rulesetId && !options.rulesetBypassActors;
+export function mayNeedBotAppId(options: BaseOptions) {
+	return (
+		!options.botAppId &&
+		!isRulesetUnreadable(options) &&
+		!options.rulesetBypassActors?.some(
+			(actor) => actor.actor_type === "Integration",
+		)
+	);
 }
 
 function createBypassActors(options: BaseOptions) {
@@ -171,4 +170,8 @@ function createTransitionRulesetRequests(
 			type: "octokit",
 		},
 	];
+}
+
+function isRulesetUnreadable(options: BaseOptions) {
+	return !!options.rulesetId && !options.rulesetBypassActors;
 }

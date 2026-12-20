@@ -1162,6 +1162,18 @@ describe(blockVitest, () => {
 	});
 
 	describe("intake", () => {
+		it("keeps a single custom setup file", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						'defineConfig({ test: { setupFiles: "./setup.ts" } })',
+					],
+				},
+				options: optionsBase,
+			});
+			expect(actual).toMatchObject({ setup: { files: ["./setup.ts"] } });
+		});
+
 		it("returns nothing when vitest.config.ts does not pass a test to defineConfig", () => {
 			const actual = testIntake(blockVitest, {
 				files: {

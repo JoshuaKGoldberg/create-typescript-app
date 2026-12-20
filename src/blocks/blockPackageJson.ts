@@ -51,6 +51,17 @@ export const blockPackageJson = base.createBlock({
 				}),
 			).filter(([name]) => !(name in dependencies)),
 		);
+		const removed = props.dependencyRemovals.filter(
+			(name) =>
+				(name in dependencies || name in devDependencies) &&
+				!(name in (props.properties.dependencies ?? {})) &&
+				!(name in (props.properties.devDependencies ?? {})),
+		);
+		for (const name of removed) {
+			Reflect.deleteProperty(dependencies, name);
+			Reflect.deleteProperty(devDependencies, name);
+		}
+
 		const description = htmlToTextSafe(options.description);
 
 		return {
@@ -105,6 +116,12 @@ export const blockPackageJson = base.createBlock({
 					),
 				),
 			},
+			...(removed.length && {
+				suggestions: removed.map(
+					(name) =>
+						`- removed ${name} from package.json because it is no longer configured.`,
+				),
+			}),
 			scripts: [
 				{
 					commands: [
@@ -118,6 +135,7 @@ export const blockPackageJson = base.createBlock({
 	},
 	props: {
 		cleanupCommands: z.array(z.string()).default([]),
+		dependencyRemovals: z.array(z.string()).default([]),
 		existingFiles: z.array(z.string()).default([]),
 		outdatedFiles: z.array(z.string()).default([]),
 		properties: PackageJsonWithNullableScripts.default({}),

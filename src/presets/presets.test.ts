@@ -53,6 +53,56 @@ describe("presets", () => {
 	);
 
 	test.each([
+		["minimal", { "add-vitest": true }, false],
+		["minimal", { "add-console-fail-test": true, "add-vitest": true }, true],
+		[
+			"minimal",
+			Object.fromEntries([
+				["add-vitest", true],
+				["add-console-fail-test", true],
+			]),
+			true,
+		],
+		["common", {}, true],
+		["common", { "exclude-console-fail-test": true }, false],
+		["everything", {}, true],
+	] as const)(
+		"%s with %j transitions existing Vitest setup and dependencies",
+		(preset, flags, enabled) => {
+			const { files, suggestions } = producePreset(presets[preset], {
+				files: {
+					"vitest.config.ts": [
+						'defineConfig({ test: { setupFiles: ["./src/test/setup.ts", "console-fail-test/setup"] } })',
+					],
+				},
+				mode: "transition",
+				options: {
+					...optionsBase,
+					...flags,
+					packageData: { devDependencies: { "console-fail-test": "99.0.0" } },
+				},
+				template,
+			});
+			const packageJson = JSON.parse(files["package.json"] as string) as {
+				devDependencies: Record<string, string>;
+			};
+			expect(packageJson.devDependencies["console-fail-test"]).toBe(
+				enabled ? "99.0.0" : undefined,
+			);
+			const config = files["vitest.config.ts"] as string;
+			expect(config).toContain("./src/test/setup.ts");
+			expect(config.split("console-fail-test/setup")).toHaveLength(
+				enabled ? 2 : 1,
+			);
+			expect(
+				suggestions.some((suggestion) =>
+					suggestion.includes("console-fail-test"),
+				),
+			).toBe(!enabled);
+		},
+	);
+
+	test.each([
 		["minimal", { "add-vitest": true }, true, false],
 		["minimal", { "add-console-fail-test": true }, false, false],
 		[

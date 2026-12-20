@@ -37,6 +37,7 @@ const zTest = z
 		env: z.record(z.string(), z.unknown()),
 		environment: zEnvironment,
 		exclude: zExclude,
+		setupFiles: z.union([z.string(), z.array(z.string())]),
 	})
 	.partial();
 
@@ -76,11 +77,16 @@ function intakeFromConfig(files: IntakeDirectory) {
 		return undefined;
 	}
 
+	const setupFiles = [parsedData.setupFiles ?? []]
+		.flat()
+		.filter((file) => file !== "console-fail-test/setup");
+
 	return {
 		coverage: parsedData.coverage,
 		env: intakeEnv(parsedData.env),
 		environment: parsedData.environment,
 		exclude: parsedData.exclude,
+		...(setupFiles.length > 0 && { setup: { files: setupFiles } }),
 	};
 }
 
@@ -320,7 +326,7 @@ export default defineConfig({
 			})
 			.default({}),
 	},
-	transition({ options }) {
+	transition({ options, props }) {
 		const existingDependencies = {
 			...options.packageData?.dependencies,
 			...options.packageData?.devDependencies,
@@ -338,6 +344,10 @@ export default defineConfig({
 				blockGitignore({
 					removals: ["/coverage*", "coverage*/", "coverage/"],
 				}),
+				...("console-fail-test" in existingDependencies &&
+				!props.setup.files?.includes("console-fail-test/setup")
+					? [blockPackageJson({ dependencyRemovals: ["console-fail-test"] })]
+					: []),
 				blockRemoveDependencies({
 					dependencies: [
 						"@vitest/coverage-istanbul",

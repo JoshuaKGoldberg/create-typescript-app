@@ -60,7 +60,7 @@
 		"remove-dependencies": "^0.1.1",
 		"remove-undefined-objects": "^9.0.0",
 		"semver": "^7.8.5",
-		"set-github-repository-labels": "^0.2.3",
+		"set-github-repository-labels": "^0.3.0",
 		"sort-keys": "^6.0.1",
 		"sort-package-json": "^4.0.0",
 		"title-case": "^4.3.2",

@@ -273,8 +273,8 @@ importers:
         specifier: ^7.8.5
         version: 7.8.6
       set-github-repository-labels:
-        specifier: ^0.2.3
-        version: 0.2.4
+        specifier: ^0.3.0
+        version: 0.3.0
       sort-keys:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3825,6 +3825,10 @@ packages:
       '@clack/prompts':
         optional: true
 
+  parse-standard-args@0.6.0:
+    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+    engines: {node: '>=18.7.0'}
+
   parse-statements@1.0.11:
     resolution: {integrity: sha512-HlsyYdMBnbPQ9Jr/VgJ1YF4scnldvJpJxCVx6KgqPL4dxppsWrJHCIIxQXMJrqGnsRkNPATbeMJ8Yxu7JMsYcA==}
 
@@ -4178,8 +4182,8 @@ packages:
   set-blocking@2.0.0:
     resolution: {integrity: sha512-KiKBS8AnWGEyLzofFfmvKwpdPzqiy16LvQfK3yv/fVH7Bj13/wl3JSR1J+rfgRE9q7xUJK4qvgS8raSOeLUehw==}
 
-  set-github-repository-labels@0.2.4:
-    resolution: {integrity: sha512-ux0dinH19h4FpzSuBj4mLW1K9HaeLVJKTG2fTx2G5eF+BgaWLLosjZj879fnFA7Fo+EMJMdkHVbvxpjY5Qeevw==}
+  set-github-repository-labels@0.3.0:
+    resolution: {integrity: sha512-hyUKt6MoGSeKPqQ7aD9N9eJTOydPflm3OlHqd2Kb/I72WBIqpxpPqSrE0o33B0zyLwZk1nJfHN5n7UmVrnsNgA==}
     engines: {node: '>=20.0.0'}
     hasBin: true
 
@@ -8361,6 +8365,10 @@ snapshots:
     optionalDependencies:
       '@clack/prompts': 1.9.0
 
+  parse-standard-args@0.6.0:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+
   parse-statements@1.0.11: {}
 
   parse-url@11.2.0:
@@ -8710,9 +8718,10 @@ snapshots:
 
   set-blocking@2.0.0: {}
 
-  set-github-repository-labels@0.2.4:
+  set-github-repository-labels@0.3.0:
     dependencies:
       octokit-from-auth: 0.3.4
+      parse-standard-args: 0.6.0
       throttled-queue: 2.1.4
       zod: 4.6.7
 

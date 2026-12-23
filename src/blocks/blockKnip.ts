@@ -54,7 +54,7 @@ export const blockKnip = base.createBlock({
 							contents: {
 								items: [
 									`- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports`,
-									`- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and dependencies listed in the wrong \`package.json\` field`,
+									`- \`pnpm lint:knip:strict\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and dependencies listed in the wrong \`package.json\` field`,
 								],
 							},
 						},
@@ -67,8 +67,8 @@ export const blockKnip = base.createBlock({
 							steps: [{ run: "pnpm lint:knip" }],
 						},
 						{
-							name: "Lint Knip Production",
-							steps: [{ run: "pnpm lint:knip:production" }],
+							name: "Lint Knip Strict",
+							steps: [{ run: "pnpm lint:knip:strict" }],
 						},
 					],
 				}),
@@ -77,7 +77,7 @@ export const blockKnip = base.createBlock({
 						devDependencies: getPackageDependencies("knip"),
 						scripts: {
 							"lint:knip": "knip",
-							"lint:knip:production": "knip --strict",
+							"lint:knip:strict": "knip --strict",
 						},
 					},
 				}),
@@ -122,6 +122,13 @@ export default ${JSON.stringify({
 	transition() {
 		return {
 			extensions: [
+				blockPackageJson({
+					properties: {
+						scripts: {
+							"lint:knip:production": undefined,
+						},
+					},
+				}),
 				blockRemoveFiles({
 					files: [
 						".knip*",

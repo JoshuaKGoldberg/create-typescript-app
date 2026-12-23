@@ -304,8 +304,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@eslint/markdown':
-        specifier: 9.0.0
-        version: 9.0.0(supports-color@7.2.0)
+        specifier: 9.1.0
+        version: 9.1.0(supports-color@7.2.0)
       '@release-it/conventional-changelog':
         specifier: 12.0.0
         version: 12.0.0(conventional-commits-filter@6.0.1)(conventional-commits-parser@7.1.4)(release-it@21.3.0(@types/node@26.6.2)(magicast@0.5.5)(supports-color@7.2.0))
@@ -356,7 +356,7 @@ importers:
         version: 3.4.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       eslint-plugin-markdown-links:
         specifier: 0.11.0
-        version: 0.11.0(@eslint/markdown@9.0.0(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
+        version: 0.11.0(@eslint/markdown@9.1.0(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       eslint-plugin-n:
         specifier: 18.6.0
         version: 18.6.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(typescript@5.9.3)
@@ -785,8 +785,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint/markdown@9.0.0':
-    resolution: {integrity: sha512-287jt3NwhChN7TLsWq44IB5vUAKwwNXafzLlR1CMcQK5/4mAwbwwAzqr/S7gCYRRJOSHCgGXzIV9uPCh1P810A==}
+  '@eslint/markdown@9.1.0':
+    resolution: {integrity: sha512-LTAw8cb6GD1xDL5ivJQB8hnm4XKzNayGFP7mFsGfiPP4aUc9OGtrfFiDOPyqVqpqGJQ8dPT5eOmXDN4ATMQP9Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   '@eslint/object-schema@3.0.5':
@@ -5034,7 +5034,7 @@ snapshots:
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
 
-  '@eslint/markdown@9.0.0(supports-color@7.2.0)':
+  '@eslint/markdown@9.1.0(supports-color@7.2.0)':
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
@@ -6633,9 +6633,9 @@ snapshots:
     transitivePeerDependencies:
       - '@eslint/json'
 
-  eslint-plugin-markdown-links@0.11.0(@eslint/markdown@9.0.0(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0)):
+  eslint-plugin-markdown-links@0.11.0(@eslint/markdown@9.1.0(supports-color@7.2.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0)):
     dependencies:
-      '@eslint/markdown': 9.0.0(supports-color@7.2.0)
+      '@eslint/markdown': 9.1.0(supports-color@7.2.0)
       '@mdit-vue/shared': 4.0.0
       entities: 9.0.0
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)

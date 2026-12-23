@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.91.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.0...2.91.1) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** update dependency cspell-populate-words to v0.4.0 ([#2899](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2899)) ([2046168](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2046168d2baa6e7c1ea29b148c3d943e53171f4d)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+- **deps:** update dependency set-github-repository-labels to ^0.3.0 ([#2900](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2900)) ([b11e6e9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/b11e6e940d6314a065204f7082fefa63a94a7e6a))
+
+## [2.91.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.2...2.91.0) (2026-12-19)
+
+### Features
+
+- suggest adding the main branch ruleset on private repositories ([#2895](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2895)) ([335edd9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/335edd9b0f65f5607173b5d84c9bef28c9f6da74)), closes [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618), references [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618)
+
 ## [2.90.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.1...2.90.2) (2026-12-17)
 
 ### Bug Fixes

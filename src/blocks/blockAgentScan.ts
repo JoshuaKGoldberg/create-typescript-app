@@ -4,6 +4,7 @@ import { base } from "../base.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { zActionStep } from "./actions/steps.ts";
 import { blockCSpell } from "./blockCSpell.ts";
+import { blockRepositoryActionsPolicy } from "./blockRepositoryActionsPolicy.ts";
 import { blockSlopIssueUnlink } from "./blockSlopIssueUnlink.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 
@@ -20,10 +21,23 @@ export const blockAgentScan = base.createBlock({
 	produce({ options, props }) {
 		const { actionSteps } = props;
 
+		const on = {
+			issues: {
+				types: ["opened"],
+			},
+			pull_request_target: {
+				types: ["opened", "reopened"],
+			},
+		};
+
 		return {
 			extensions: [
 				blockCSpell({
 					words: ["agentscan", "MatteoGabriele"],
+				}),
+				blockRepositoryActionsPolicy({
+					events: Object.keys(on),
+					workflows: ["agentscan.yaml"],
 				}),
 				blockSlopIssueUnlink({
 					labels: [...agentScanLabels],
@@ -35,14 +49,7 @@ export const blockAgentScan = base.createBlock({
 						"agentscan.yaml": createSoloWorkflowFile({
 							if: "${{ !endsWith(github.actor, '[bot]') }}",
 							name: "AgentScan",
-							on: {
-								issues: {
-									types: ["opened"],
-								},
-								pull_request_target: {
-									types: ["opened", "reopened"],
-								},
-							},
+							on,
 							permissions: {
 								contents: "read",
 								issues: "write",

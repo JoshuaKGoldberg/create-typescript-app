@@ -6,6 +6,11 @@ import { describe, expect, test } from "vitest";
 import { optionsBase } from "../blocks/options.fakes.ts";
 import { presets } from "./index.ts";
 
+interface ActionsPolicyParameters {
+	conditions: { workflow_path: { include: string[] } };
+	rules: { parameters: { allowed_events: string[] } }[];
+}
+
 interface RulesetParameters {
 	rules: {
 		parameters?: { required_status_checks?: { context: string }[] };
@@ -14,6 +19,7 @@ interface RulesetParameters {
 
 interface Workflow {
 	jobs: Record<string, { name?: string }>;
+	on: Record<string, unknown>;
 }
 
 describe("presets", () => {
@@ -48,6 +54,42 @@ describe("presets", () => {
 
 			expect(contexts).not.toHaveLength(0);
 			expect(jobNames).toEqual(expect.arrayContaining(contexts ?? []));
+		},
+	);
+
+	test.each(Object.entries(presets))(
+		"%s has an Actions policy allowing exactly its pull_request_target workflows",
+		(_, preset) => {
+			const { files, requests } = producePreset(preset, {
+				mode: "setup",
+				options: optionsBase,
+			});
+
+			const workflows = Object.entries(
+				(files[".github"] as { workflows: object }).workflows,
+			)
+				.map(([name, contents]: [string, [string] | string]) => ({
+					on: Object.keys((load([contents].flat()[0]) as Workflow).on),
+					path: `.github/workflows/${name}`,
+				}))
+				.filter(({ on }) => on.includes("pull_request_target"));
+
+			const policies = requests.filter(
+				(request): request is CreatedOctokitRequest =>
+					request.type === "octokit" &&
+					(request.endpoint as string) ===
+						"POST /repos/{owner}/{repo}/actions/policies",
+			);
+			const { conditions, rules } = policies[0]
+				.parameters as unknown as ActionsPolicyParameters;
+
+			expect(policies).toHaveLength(1);
+			expect(conditions.workflow_path.include).toEqual(
+				workflows.map(({ path }) => path).toSorted(),
+			);
+			expect(rules[0].parameters.allowed_events).toEqual(
+				[...new Set(workflows.flatMap(({ on }) => on))].toSorted(),
+			);
 		},
 	);
 });

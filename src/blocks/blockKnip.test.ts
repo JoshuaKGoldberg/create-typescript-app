@@ -39,7 +39,7 @@ describe(blockKnip, () => {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:strict\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and dependencies listed in the wrong \`package.json\` field",
 			              ],
 			            },
 			          },
@@ -59,10 +59,10 @@ describe(blockKnip, () => {
 			            ],
 			          },
 			          {
-			            "name": "Lint Knip Production",
+			            "name": "Lint Knip Strict",
 			            "steps": [
 			              {
-			                "run": "pnpm lint:knip:production",
+			                "run": "pnpm lint:knip:strict",
 			              },
 			            ],
 			          },
@@ -78,7 +78,7 @@ describe(blockKnip, () => {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:strict": "knip --strict",
 			          },
 			        },
 			      },
@@ -143,7 +143,7 @@ describe(blockKnip, () => {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:strict\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and dependencies listed in the wrong \`package.json\` field",
 			              ],
 			            },
 			          },
@@ -163,10 +163,10 @@ describe(blockKnip, () => {
 			            ],
 			          },
 			          {
-			            "name": "Lint Knip Production",
+			            "name": "Lint Knip Strict",
 			            "steps": [
 			              {
-			                "run": "pnpm lint:knip:production",
+			                "run": "pnpm lint:knip:strict",
 			              },
 			            ],
 			          },
@@ -182,7 +182,7 @@ describe(blockKnip, () => {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:strict": "knip --strict",
 			          },
 			        },
 			      },
@@ -267,7 +267,7 @@ export default {
 			            "contents": {
 			              "items": [
 			                "- \`pnpm lint:knip\` ([knip](https://github.com/webpro/knip)): Detects unused files, dependencies, and code exports",
-			                "- \`pnpm lint:knip:production\` ([knip](https://knip.dev/features/production-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests",
+			                "- \`pnpm lint:knip:strict\` ([knip](https://knip.dev/features/production-mode#strict-mode)): Detects unused files, dependencies, and code exports in production code, not counting usage from tests, and dependencies listed in the wrong \`package.json\` field",
 			              ],
 			            },
 			          },
@@ -287,10 +287,10 @@ export default {
 			            ],
 			          },
 			          {
-			            "name": "Lint Knip Production",
+			            "name": "Lint Knip Strict",
 			            "steps": [
 			              {
-			                "run": "pnpm lint:knip:production",
+			                "run": "pnpm lint:knip:strict",
 			              },
 			            ],
 			          },
@@ -306,7 +306,8 @@ export default {
 			          },
 			          "scripts": {
 			            "lint:knip": "knip",
-			            "lint:knip:production": "knip --production",
+			            "lint:knip:production": undefined,
+			            "lint:knip:strict": "knip --strict",
 			          },
 			        },
 			      },

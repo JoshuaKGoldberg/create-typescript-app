@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.92.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.1...2.92.0) (2026-12-24)
+
+### Features
+
+- replace lint:knip:production with lint:knip:strict ([#2896](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2896)) ([a6eccda](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a6eccda61fb04e08c9f0f9d5c610557298e85ba3)), closes [#2714](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2714), references [#551](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/551) [#1253](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1253) [webpro-nl/knip#2655](https://github.com/webpro-nl/knip/issues/2655) [#2476](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2476) [JoshuaKGoldberg/release-it-action#1156](https://github.com/JoshuaKGoldberg/release-it-action/issues/1156) [JoshuaKGoldberg/eslint-plugin-expect-type#892](https://github.com/JoshuaKGoldberg/eslint-plugin-expect-type/issues/892) [JoshuaKGoldberg/eslint-plugin-erasable-syntax-only#612](https://github.com/JoshuaKGoldberg/eslint-plugin-erasable-syntax-only/issues/612) [JoshuaKGoldberg/formatly#799](https://github.com/JoshuaKGoldberg/formatly/issues/799) [JoshuaKGoldberg/prettier-plugin-curly#1329](https://github.com/JoshuaKGoldberg/prettier-plugin-curly/issues/1329) [JoshuaKGoldberg/all-contributors-inferred#538](https://github.com/JoshuaKGoldberg/all-contributors-inferred/issues/538)
+
 ## [2.91.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.0...2.91.1) (2026-12-22)
 
 ### Bug Fixes

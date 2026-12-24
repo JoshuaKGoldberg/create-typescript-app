@@ -6,6 +6,7 @@ import { z } from "zod";
 import { PackageJson } from "zod-package-json";
 
 import { readAccess } from "./options/readAccess.ts";
+import { readActionsPolicyId } from "./options/readActionsPolicyId.ts";
 import { readAllContributors } from "./options/readAllContributors.ts";
 import { readAuthor } from "./options/readAuthor.ts";
 import { readBin } from "./options/readBin.ts";
@@ -54,6 +55,10 @@ export const base = createBase({
 		access: z
 			.union([z.literal("public"), z.literal("restricted")])
 			.describe("which `npm publish --access` to release npm packages with"),
+		actionsPolicyId: z
+			.string()
+			.optional()
+			.describe("GitHub Actions policy ID for allowing workflow events"),
 		author: z
 			.string()
 			.optional()
@@ -186,6 +191,10 @@ export const base = createBase({
 	},
 	prepare({ options, take }) {
 		const getAccess = lazyValue(async () => await readAccess(getPackageData));
+
+		const getActionsPolicyId = lazyValue(
+			async () => await readActionsPolicyId(take, getOwner, getRepository),
+		);
 
 		const getAllContributors = lazyValue(
 			async () => await readAllContributors(take),
@@ -350,6 +359,7 @@ export const base = createBase({
 
 		return {
 			access: getAccess,
+			actionsPolicyId: getActionsPolicyId,
 			author: getAuthor,
 			bin: getBin,
 			bundle: getBundle,

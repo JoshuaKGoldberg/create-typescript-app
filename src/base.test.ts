@@ -13,12 +13,18 @@ vi.mock("./options/readGitDefaults.ts", async () => {
 	};
 });
 
+// Only tokens with admin access to the repository can read its policies.
+vi.mock("./options/readActionsPolicyId.ts", () => ({
+	readActionsPolicyId: () => "1234",
+}));
+
 describe("base", () => {
 	test("production from create-typescript-app", async () => {
 		const options = await prepareOptions(base);
 
 		expect(options).toEqual({
 			access: "public",
+			actionsPolicyId: "1234",
 			author: "Josh Goldberg ✨",
 			bin: "bin/index.js",
 			bundle: false,

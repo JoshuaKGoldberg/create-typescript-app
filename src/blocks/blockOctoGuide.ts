@@ -5,6 +5,7 @@ import { resolveUses } from "./actions/resolveUses.ts";
 import { intakeFileYamlSteps } from "./actions/steps.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockRemoveFiles } from "./blockRemoveFiles.ts";
+import { blockRepositoryActionsPolicy } from "./blockRepositoryActionsPolicy.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 import { withPreviously } from "./files/withPreviously.ts";
 
@@ -37,10 +38,35 @@ export const blockOctoGuide = base.createBlock({
 		};
 	},
 	produce({ options, props }) {
+		const on = {
+			discussion: {
+				types: ["created", "edited"],
+			},
+			discussion_comment: {
+				types: ["created", "deleted", "edited"],
+			},
+			issue_comment: {
+				types: ["created", "deleted", "edited"],
+			},
+			issues: {
+				types: ["edited", "opened"],
+			},
+			pull_request_review_comment: {
+				types: ["created", "deleted", "edited"],
+			},
+			pull_request_target: {
+				types: ["edited", "opened"],
+			},
+		};
+
 		return {
 			extensions: [
 				blockCSpell({
 					words: ["octoguide"],
+				}),
+				blockRepositoryActionsPolicy({
+					events: Object.keys(on),
+					workflows: ["octoguide.yaml"],
 				}),
 			],
 			files: {
@@ -50,26 +76,7 @@ export const blockOctoGuide = base.createBlock({
 							createSoloWorkflowFile({
 								if: "${{ !endsWith(github.actor, '[bot]') }}",
 								name: "OctoGuide",
-								on: {
-									discussion: {
-										types: ["created", "edited"],
-									},
-									discussion_comment: {
-										types: ["created", "deleted", "edited"],
-									},
-									issue_comment: {
-										types: ["created", "deleted", "edited"],
-									},
-									issues: {
-										types: ["edited", "opened"],
-									},
-									pull_request_review_comment: {
-										types: ["created", "deleted", "edited"],
-									},
-									pull_request_target: {
-										types: ["edited", "opened"],
-									},
-								},
+								on,
 								permissions: {
 									discussions: "write",
 									issues: "write",

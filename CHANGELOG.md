@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.93.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.92.0...2.93.0) (2026-12-24)
+
+### Features
+
+- create an Actions policy that allows pull_request_target workflows ([#2905](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2905)) ([2b0fff1](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2b0fff118bafabdb19950f40fead361a0ef37c8c)), closes [#2904](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2904)
+
 ## [2.92.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.1...2.92.0) (2026-12-24)
 
 ### Features

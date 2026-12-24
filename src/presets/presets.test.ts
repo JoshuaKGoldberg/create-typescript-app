@@ -72,7 +72,7 @@ describe("presets", () => {
 			const { files, suggestions } = producePreset(presets[preset], {
 				files: {
 					"vitest.config.ts": [
-						'defineConfig({ test: { setupFiles: ["./src/test/setup.ts", "console-fail-test/setup"] } })',
+						'defineConfig({ test: { setupFiles: ["console-fail-test/setup"] } })',
 					],
 				},
 				mode: "transition",
@@ -90,7 +90,6 @@ describe("presets", () => {
 				enabled ? "99.0.0" : undefined,
 			);
 			const config = files["vitest.config.ts"] as string;
-			expect(config).toContain("./src/test/setup.ts");
 			expect(config.split("console-fail-test/setup")).toHaveLength(
 				enabled ? 2 : 1,
 			);

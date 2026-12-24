@@ -239,13 +239,12 @@ It will automatically post friendly comments when contributors take actions you 
 
 [**Vitest**](https://vitest.dev): Fast unit tests, configured with coverage tracking.
 
-[`@vitest/eslint-plugin`](https://github.com/vitest-dev/eslint-plugin-vitest) is added to the ESLint config to lint for Vitest-specific issues.
+Additionally:
 
-The separate [**Console Fail Test**](https://github.com/JoshuaKGoldberg/console-fail-test) block makes Vitest tests fail on unexpected console output.
-Common and Everything enable it by default.
-Use `--exclude-console-fail-test` to disable it.
-To enable it with Minimal, pass both `--add-vitest` and `--add-console-fail-test`.
-Without Vitest, `--add-console-fail-test` has no effect.
+- [`@vitest/eslint-plugin`](https://github.com/vitest-dev/eslint-plugin-vitest) will be added to the ESLint config to lint for Vitest-specific issues
+- [`console-fail-test`](https://github.com/JoshuaKGoldberg/console-fail-test) will also be added to ensure tests don't accidentally log to the console.
+
+On Minimal, pass `--add-console-fail-test` along with `--add-vitest`, as it has no effect without Vitest.
 
 Running tests in watch mode:
 

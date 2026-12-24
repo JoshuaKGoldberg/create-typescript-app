@@ -326,7 +326,7 @@ export default defineConfig({
 			})
 			.default({}),
 	},
-	transition({ options, props }) {
+	transition({ options }) {
 		const existingDependencies = {
 			...options.packageData?.dependencies,
 			...options.packageData?.devDependencies,
@@ -344,10 +344,7 @@ export default defineConfig({
 				blockGitignore({
 					removals: ["/coverage*", "coverage*/", "coverage/"],
 				}),
-				...("console-fail-test" in existingDependencies &&
-				!props.setup.files?.includes("console-fail-test/setup")
-					? [blockPackageJson({ dependencyRemovals: ["console-fail-test"] })]
-					: []),
+				blockPackageJson({ dependencyRemovals: ["console-fail-test"] }),
 				blockRemoveDependencies({
 					dependencies: [
 						"@vitest/coverage-istanbul",

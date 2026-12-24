@@ -294,6 +294,50 @@ describe(blockPackageJson, () => {
 		`);
 	});
 
+	test("with dependencyRemovals removing a dependency and a devDependency", () => {
+		const creation = testBlock(blockPackageJson, {
+			options: {
+				...options,
+				packageData: {
+					dependencies: { "console-fail-test": "1.0.0", kept: "1.0.0" },
+					devDependencies: { "also-kept": "1.0.0", removed: "1.0.0" },
+				},
+			},
+			props: {
+				dependencyRemovals: ["console-fail-test", "removed", "not-installed"],
+			},
+		});
+
+		const packageJson = JSON.parse(
+			creation.files?.["package.json"] as string,
+		) as {
+			dependencies?: Record<string, string>;
+			devDependencies?: Record<string, string>;
+		};
+		expect(packageJson.dependencies).toEqual({ kept: "1.0.0" });
+		expect(packageJson.devDependencies).toEqual({ "also-kept": "1.0.0" });
+	});
+
+	test("with dependencyRemovals for a dependency that props add again", () => {
+		const creation = testBlock(blockPackageJson, {
+			options: {
+				...options,
+				packageData: { dependencies: { "console-fail-test": "1.0.0" } },
+			},
+			props: {
+				dependencyRemovals: ["console-fail-test"],
+				properties: { dependencies: { "console-fail-test": "1.0.0" } },
+			},
+		});
+
+		const packageJson = JSON.parse(
+			creation.files?.["package.json"] as string,
+		) as {
+			dependencies?: Record<string, string>;
+		};
+		expect(packageJson.dependencies).toEqual({ "console-fail-test": "1.0.0" });
+	});
+
 	test("with options.email set to a string", () => {
 		const creation = testBlock(blockPackageJson, {
 			options: {

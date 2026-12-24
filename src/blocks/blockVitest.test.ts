@@ -430,6 +430,9 @@ describe(blockVitest, () => {
 			    {
 			      "block": "[Block Package JSON]",
 			      "props": {
+			        "dependencyRemovals": [
+			          "console-fail-test",
+			        ],
 			        "properties": {
 			          "devDependencies": {
 			            "@vitest/coverage-v8": "0.0.0-mock",
@@ -1172,6 +1175,20 @@ describe(blockVitest, () => {
 				options: optionsBase,
 			});
 			expect(actual).toMatchObject({ setup: { files: ["./setup.ts"] } });
+		});
+
+		it("keeps a custom setup file next to console-fail-test/setup, without it", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						'defineConfig({ test: { setupFiles: ["./src/test/setup.ts", "console-fail-test/setup"] } })',
+					],
+				},
+				options: optionsBase,
+			});
+			expect(actual).toMatchObject({
+				setup: { files: ["./src/test/setup.ts"] },
+			});
 		});
 
 		it("returns nothing when vitest.config.ts does not pass a test to defineConfig", () => {

@@ -91,9 +91,9 @@ export const blockAntiSlop = base.createBlock({
 								{
 									uses: resolveUses(
 										"peakoss/anti-slop",
-										"v0.3.0",
+										"v0.4.0",
 										options.workflowsVersions,
-										"57858eead489d08b255fab2af45a506c2ca6eab2",
+										"5de8894f2b5a196bd261fd7a4cdd275218c0284e",
 									),
 									with: {
 										...(honeypotTerm && { "blocked-terms": honeypot }),

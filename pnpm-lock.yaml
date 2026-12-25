@@ -216,8 +216,8 @@ importers:
         specifier: ^17.0.0
         version: 17.0.0
       github-default-labels:
-        specifier: ^0.1.1
-        version: 0.1.2
+        specifier: ^0.2.0
+        version: 0.2.0
       html-to-text:
         specifier: ^10.0.0
         version: 10.0.1
@@ -2829,8 +2829,8 @@ packages:
   git-url-parse@17.0.0:
     resolution: {integrity: sha512-S14YxdqBBTngZy0tQUMYqncr+l+OE3Y48KTvXHaxjB4Pha2FtH4Z5Aux/QeoWTqm4zj9JX6Qn46R4eZiLB+McA==}
 
-  github-default-labels@0.1.2:
-    resolution: {integrity: sha512-mJb8iTYEAhkxB/Czv8d2OwxNn38p72ZZEkyfIJKc01SBMx0P8AymmkPr+ZTWtRUKdOVkZzV65377eTgxkSwrQA==}
+  github-default-labels@0.2.0:
+    resolution: {integrity: sha512-N9gotA0zYTjaQzDvssTAAopMgm3mSnekQNorr539Z85V/gE5HLBod9eErM9WNEn+R2aEDjvsH1DQmp2Z/xqtew==}
     engines: {node: '>=18.12.0'}
 
   github-slugger@2.0.0:
@@ -6955,7 +6955,7 @@ snapshots:
     dependencies:
       git-up: 9.0.0
 
-  github-default-labels@0.1.2: {}
+  github-default-labels@0.2.0: {}
 
   github-slugger@2.0.0: {}
 

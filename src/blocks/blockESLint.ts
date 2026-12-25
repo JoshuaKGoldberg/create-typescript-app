@@ -16,6 +16,7 @@ import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockRemoveWorkflows } from "./blockRemoveWorkflows.ts";
 import { blockVSCode } from "./blockVSCode.ts";
 import { blockESLintIntake } from "./eslint/blockESLintIntake.ts";
+import { getAllowDefaultProject } from "./eslint/getAllowDefaultProject.ts";
 import { getScriptFileExtension } from "./eslint/getScriptFileExtension.ts";
 import { mergeAllExtensions } from "./eslint/mergeAllExtensions.ts";
 import {
@@ -55,6 +56,9 @@ export const blockESLint = base.createBlock({
 			ignores,
 			imports,
 			scriptFileExtensions,
+			tsconfigAllowJs,
+			tsconfigExclude,
+			tsconfigInclude,
 		} = props;
 
 		const configFileName =
@@ -79,13 +83,16 @@ export const blockESLint = base.createBlock({
 			a.replace(/.+from/, "").localeCompare(b.replace(/.+from/, "")),
 		);
 
-		const ignoreLines = Array.from(
+		const ignorePatterns = Array.from(
 			new Set(
-				["dist", "node_modules", "pnpm-lock.yaml", ...ignores]
-					.filter((ignore) => !ignoreRemovals.includes(ignore))
-					.map((ignore) => JSON.stringify(ignore)),
+				["dist", "node_modules", "pnpm-lock.yaml", ...ignores].filter(
+					(ignore) => !ignoreRemovals.includes(ignore),
+				),
 			),
-		).sort();
+		);
+		const ignoreLines = ignorePatterns
+			.map((ignore) => JSON.stringify(ignore))
+			.sort();
 
 		const bins = (
 			typeof options.bin === "object"
@@ -102,6 +109,17 @@ export const blockESLint = base.createBlock({
 			...(options.type === "commonjs" ? ["mts"] : []),
 		]);
 
+		const allowDefaultProject = getAllowDefaultProject({
+			bins,
+			ignores: ignorePatterns,
+			scriptFiles: scriptFilesWithAdditions,
+			tsconfig: {
+				allowJs: tsconfigAllowJs,
+				exclude: tsconfigExclude,
+				include: tsconfigInclude,
+			},
+		});
+
 		const extensionEntries = [
 			{
 				extends: [
@@ -112,11 +130,9 @@ export const blockESLint = base.createBlock({
 				files: [scriptFiles],
 				languageOptions: {
 					parserOptions: {
-						projectService: {
-							allowDefaultProject: Array.from(
-								new Set(["*.config.*s", ...bins].filter(Boolean).sort()),
-							),
-						},
+						projectService: allowDefaultProject.length
+							? { allowDefaultProject }
+							: true,
 					},
 				},
 			},
@@ -270,6 +286,9 @@ export default defineConfig(
 		ignores: z.array(z.string()).default([]),
 		imports: z.array(zPackageImport).default([]),
 		scriptFileExtensions: z.array(z.string()).default([]),
+		tsconfigAllowJs: z.boolean().optional(),
+		tsconfigExclude: z.array(z.string()).default([]),
+		tsconfigInclude: z.array(z.string()).default(["src"]),
 	},
 	transition() {
 		return {

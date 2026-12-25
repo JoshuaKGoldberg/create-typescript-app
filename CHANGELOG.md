@@ -1,5 +1,74 @@
 # Changelog
 
+## [2.93.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.92.0...2.93.0) (2026-12-24)
+
+### Features
+
+- create an Actions policy that allows pull_request_target workflows ([#2905](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2905)) ([2b0fff1](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2b0fff118bafabdb19950f40fead361a0ef37c8c)), closes [#2904](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2904)
+
+## [2.92.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.1...2.92.0) (2026-12-24)
+
+### Features
+
+- replace lint:knip:production with lint:knip:strict ([#2896](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2896)) ([a6eccda](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a6eccda61fb04e08c9f0f9d5c610557298e85ba3)), closes [#2714](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2714), references [#551](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/551) [#1253](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1253) [webpro-nl/knip#2655](https://github.com/webpro-nl/knip/issues/2655) [#2476](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2476) [JoshuaKGoldberg/release-it-action#1156](https://github.com/JoshuaKGoldberg/release-it-action/issues/1156) [JoshuaKGoldberg/eslint-plugin-expect-type#892](https://github.com/JoshuaKGoldberg/eslint-plugin-expect-type/issues/892) [JoshuaKGoldberg/eslint-plugin-erasable-syntax-only#612](https://github.com/JoshuaKGoldberg/eslint-plugin-erasable-syntax-only/issues/612) [JoshuaKGoldberg/formatly#799](https://github.com/JoshuaKGoldberg/formatly/issues/799) [JoshuaKGoldberg/prettier-plugin-curly#1329](https://github.com/JoshuaKGoldberg/prettier-plugin-curly/issues/1329) [JoshuaKGoldberg/all-contributors-inferred#538](https://github.com/JoshuaKGoldberg/all-contributors-inferred/issues/538)
+
+## [2.91.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.0...2.91.1) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** update dependency cspell-populate-words to v0.4.0 ([#2899](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2899)) ([2046168](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2046168d2baa6e7c1ea29b148c3d943e53171f4d)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+- **deps:** update dependency set-github-repository-labels to ^0.3.0 ([#2900](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2900)) ([b11e6e9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/b11e6e940d6314a065204f7082fefa63a94a7e6a))
+
+## [2.91.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.2...2.91.0) (2026-12-19)
+
+### Features
+
+- suggest adding the main branch ruleset on private repositories ([#2895](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2895)) ([335edd9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/335edd9b0f65f5607173b5d84c9bef28c9f6da74)), closes [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618), references [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618)
+
+## [2.90.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.1...2.90.2) (2026-12-17)
+
+### Bug Fixes
+
+- **deps:** update dependency git-url-parse to v17 ([#2892](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2892)) ([a81d0fc](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a81d0fc6776427ee789236878b994db71c2e863a)), references [owner/name#v1](https://github.com/owner/name/issues/v1)
+
+## [2.90.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.0...2.90.1) (2026-12-15)
+
+### Bug Fixes
+
+- omit tsconfig-included files from ESLint allowDefaultProject ([#2872](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2872)) ([aeb98f5](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/aeb98f5fb6425c5071c27a1bb1578fa1d01734c5)), closes [#2865](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2865)
+
+## [2.90.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.4...2.90.0) (2026-12-15)
+
+### Features
+
+- add repo-visibility option for non-public repositories ([#2666](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2666)) ([c0340d2](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/c0340d29c6f5d00de714cf592e16fe35748b4907)), references [#1618](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1618) [#2849](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2849)
+
+## [2.89.4](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.3...2.89.4) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency eslint-doc-generator to v3 ([#2712](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2712)) ([6f1d6f3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/6f1d6f32c948480b2a0d845f0871d71385661183))
+
+## [2.89.3](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.2...2.89.3) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency web-ext to v10 ([#2715](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2715)) ([e537763](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e537763ad2fa8d2b2854adab8b8b4398063859f4))
+- **deps:** update typescript-eslint monorepo to v8.75.0 ([#2850](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2850)) ([f989ee3](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/f989ee35e30dda6ed3852224e40e04296f103354)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
+## [2.89.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.1...2.89.2) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update dependency @next/eslint-plugin-next to v16.5.1 ([#2878](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2878)) ([78e7fd2](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/78e7fd2fea740de60fd4512a9902932117e999c4)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+- **deps:** update dependency vite to v8.4.2 ([#2852](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2852)) ([57ff01c](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/57ff01cf3a48f4c8f84e7162476638e6a82fda7d))
+
+## [2.89.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.89.0...2.89.1) (2026-12-15)
+
+### Bug Fixes
+
+- **deps:** update bingo ([#2849](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2849)) ([4c6a565](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/4c6a5650838bcc52562c0c42bc54d73e1b4055ee)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203) [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
 ## [2.89.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.88.0...2.89.0) (2026-12-05)
 
 ### Features

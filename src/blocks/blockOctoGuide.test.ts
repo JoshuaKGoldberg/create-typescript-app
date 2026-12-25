@@ -22,6 +22,22 @@ describe(blockOctoGuide, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "discussion",
+			          "discussion_comment",
+			          "issue_comment",
+			          "issues",
+			          "pull_request_review_comment",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "octoguide.yaml",
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -102,6 +118,22 @@ describe(blockOctoGuide, () => {
 			        ],
 			        "words": [
 			          "octoguide",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "discussion",
+			          "discussion_comment",
+			          "issue_comment",
+			          "issues",
+			          "pull_request_review_comment",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "octoguide.yaml",
 			        ],
 			      },
 			    },
@@ -193,6 +225,22 @@ describe(blockOctoGuide, () => {
 			      "props": {
 			        "words": [
 			          "octoguide",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "discussion",
+			          "discussion_comment",
+			          "issue_comment",
+			          "issues",
+			          "pull_request_review_comment",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "octoguide.yaml",
 			        ],
 			      },
 			    },

@@ -407,7 +407,9 @@
       "contributions": [
         "bug",
         "ideas",
-        "tool"
+        "tool",
+        "doc",
+        "infra"
       ]
     },
     {
@@ -530,7 +532,8 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/105541001?v=4",
       "profile": "https://github.com/astrochemx",
       "contributions": [
-        "code"
+        "code",
+        "bug"
       ]
     },
     {
@@ -558,7 +561,8 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/88557639?v=4",
       "profile": "http://lishaduck.github.io",
       "contributions": [
-        "ideas"
+        "ideas",
+        "bug"
       ]
     },
     {

@@ -502,4 +502,52 @@ describe(blockRepositoryBranchRuleset, () => {
 			}
 		`);
 	});
+
+	test.each(["setup", "transition"] as const)(
+		"with a private repo-visibility option when mode is %s",
+		(mode) => {
+			const creation = testBlock(blockRepositoryBranchRuleset, {
+				mode,
+				options: {
+					...optionsBase,
+					"repo-visibility": "private",
+				},
+			});
+
+			expect(creation.suggestions).toMatchInlineSnapshot(`
+				[
+				  "- if creating the main branch ruleset failed, private repositories need a paid GitHub plan for rulesets; after upgrading, add it on:
+				   https://github.com/test-owner/test-repository/settings/rules",
+				]
+			`);
+		},
+	);
+
+	test.each(["internal", "public"] as const)(
+		"without suggestions when repo-visibility is %s",
+		(visibility) => {
+			const creation = testBlock(blockRepositoryBranchRuleset, {
+				mode: "transition",
+				options: {
+					...optionsBase,
+					"repo-visibility": visibility,
+				},
+			});
+
+			expect(creation.suggestions).toBeUndefined();
+		},
+	);
+
+	test("without suggestions when repo-visibility is private and a rulesetId option exists", () => {
+		const creation = testBlock(blockRepositoryBranchRuleset, {
+			mode: "transition",
+			options: {
+				...optionsBase,
+				"repo-visibility": "private",
+				rulesetId: "1234",
+			},
+		});
+
+		expect(creation.suggestions).toBeUndefined();
+	});
 });

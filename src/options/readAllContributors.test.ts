@@ -7,7 +7,7 @@ import { readAllContributors } from "./readAllContributors.ts";
 const mockInputFromFileJSON = vi.fn();
 
 vi.mock("input-from-file-json", () => ({
-	get inputFromFileJSON() {
+	get inputFromFileJson() {
 		return mockInputFromFileJSON;
 	},
 }));

@@ -76,9 +76,9 @@ export const blockZizmor = base.createBlock({
 								{
 									uses: resolveUses(
 										"zizmorcore/zizmor-action",
-										"v0.8.1",
+										"v0.9.2",
 										options.workflowsVersions,
-										"45d7276c9ca790aabd705e31ca99c6185c3e76dd",
+										"1b4550e929643b8b26a62303c6bd64814271a4f1",
 									),
 									with: {
 										"advanced-security": "false",

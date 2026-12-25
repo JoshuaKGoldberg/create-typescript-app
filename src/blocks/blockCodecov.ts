@@ -46,6 +46,7 @@ export const blockCodecov = base.createBlock({
 		const env = options.codecovToken
 			? { CODECOV_TOKEN: codecovTokenSecret, ...props.env }
 			: props.env;
+		const isPublic = (options["repo-visibility"] ?? "public") === "public";
 
 		return {
 			extensions: [
@@ -57,15 +58,20 @@ export const blockCodecov = base.createBlock({
 						},
 					],
 				}),
-				blockREADME({
-					badges: [
-						{
-							alt: "🧪 Coverage",
-							href: `https://codecov.io/gh/${options.owner}/${options.repository}`,
-							src: `https://img.shields.io/codecov/c/github/${options.owner}/${options.repository}?label=%F0%9F%A7%AA%20coverage`,
-						},
-					],
-				}),
+				// Shields.io can't read non-public coverage without a Codecov badge token
+				...(isPublic
+					? [
+							blockREADME({
+								badges: [
+									{
+										alt: "🧪 Coverage",
+										href: `https://codecov.io/gh/${options.owner}/${options.repository}`,
+										src: `https://img.shields.io/codecov/c/github/${options.owner}/${options.repository}?label=%F0%9F%A7%AA%20coverage`,
+									},
+								],
+							}),
+						]
+					: []),
 				blockRenovate({
 					ignoreDeps: ["codecov/codecov-action"],
 				}),

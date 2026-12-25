@@ -5,6 +5,7 @@ import { resolveUses } from "./actions/resolveUses.ts";
 import { intakeFileYamlSteps, zActionStep } from "./actions/steps.ts";
 import { blockCSpell } from "./blockCSpell.ts";
 import { blockGitHubPRTemplate } from "./blockGitHubPRTemplate.ts";
+import { blockRepositoryActionsPolicy } from "./blockRepositoryActionsPolicy.ts";
 import { blockSlopIssueUnlink } from "./blockSlopIssueUnlink.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 
@@ -47,6 +48,12 @@ export const blockAntiSlop = base.createBlock({
 					.filter(Boolean)
 			: [];
 
+		const on = {
+			pull_request_target: {
+				types: ["opened", "ready_for_review", "reopened"],
+			},
+		};
+
 		return {
 			extensions: [
 				blockCSpell({
@@ -61,6 +68,10 @@ export const blockAntiSlop = base.createBlock({
 							}),
 						]
 					: []),
+				blockRepositoryActionsPolicy({
+					events: Object.keys(on),
+					workflows: ["anti-slop.yaml"],
+				}),
 				blockSlopIssueUnlink({
 					labels: [antiSlopFailureLabel],
 				}),
@@ -70,11 +81,7 @@ export const blockAntiSlop = base.createBlock({
 					workflows: {
 						"anti-slop.yaml": createSoloWorkflowFile({
 							name: "Anti-Slop",
-							on: {
-								pull_request_target: {
-									types: ["opened", "ready_for_review", "reopened"],
-								},
-							},
+							on,
 							permissions: {
 								contents: "read",
 								issues: "write",

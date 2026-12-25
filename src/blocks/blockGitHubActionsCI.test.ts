@@ -14,6 +14,18 @@ describe(blockGitHubActionsCI, () => {
 			{
 			  "extensions": [
 			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			          "workflow_run",
+			        ],
+			        "workflows": [
+			          "pr-review-labels.yaml",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Repository Branch Ruleset]",
 			      "props": {
 			        "requiredStatusChecks": undefined,
@@ -109,6 +121,18 @@ describe(blockGitHubActionsCI, () => {
 		expect(creation).toMatchInlineSnapshot(`
 			{
 			  "extensions": [
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			          "workflow_run",
+			        ],
+			        "workflows": [
+			          "pr-review-labels.yaml",
+			        ],
+			      },
+			    },
 			    {
 			      "block": "[Block Repository Branch Ruleset]",
 			      "props": {
@@ -229,6 +253,18 @@ describe(blockGitHubActionsCI, () => {
 		expect(creation).toMatchInlineSnapshot(`
 			{
 			  "extensions": [
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			          "workflow_run",
+			        ],
+			        "workflows": [
+			          "pr-review-labels.yaml",
+			        ],
+			      },
+			    },
 			    {
 			      "block": "[Block Repository Branch Ruleset]",
 			      "props": {
@@ -410,6 +446,18 @@ describe(blockGitHubActionsCI, () => {
 		expect(creation).toMatchInlineSnapshot(`
 			{
 			  "extensions": [
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			          "workflow_run",
+			        ],
+			        "workflows": [
+			          "pr-review-labels.yaml",
+			        ],
+			      },
+			    },
 			    {
 			      "block": "[Block Repository Branch Ruleset]",
 			      "props": {
@@ -615,6 +663,18 @@ describe(blockGitHubActionsCI, () => {
 			{
 			  "extensions": [
 			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			          "workflow_run",
+			        ],
+			        "workflows": [
+			          "pr-review-labels.yaml",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Repository Branch Ruleset]",
 			      "props": {
 			        "requiredStatusChecks": [
@@ -809,6 +869,18 @@ describe(blockGitHubActionsCI, () => {
 		expect(creation.extensions).toMatchInlineSnapshot(`
 			[
 			  {
+			    "block": "[Block Repository Actions Policy]",
+			    "props": {
+			      "events": [
+			        "pull_request_target",
+			        "workflow_run",
+			      ],
+			      "workflows": [
+			        "pr-review-labels.yaml",
+			      ],
+			    },
+			  },
+			  {
 			    "block": "[Block Repository Branch Ruleset]",
 			    "props": {
 			      "requiredStatusChecks": [
@@ -877,13 +949,14 @@ describe(blockGitHubActionsCI, () => {
 
 		expect(creation.extensions?.[0]).toMatchInlineSnapshot(`
 			{
-			  "block": "[Block Repository Branch Ruleset]",
+			  "block": "[Block Repository Actions Policy]",
 			  "props": {
-			    "requiredStatusChecks": [
-			      "CI",
-			      "Engines Check",
-			      "Test (ubuntu-latest)",
-			      "Test (windows-latest)",
+			    "events": [
+			      "pull_request_target",
+			      "workflow_run",
+			    ],
+			    "workflows": [
+			      "pr-review-labels.yaml",
 			    ],
 			  },
 			}

@@ -5,6 +5,7 @@ import { resolveUses } from "./actions/resolveUses.ts";
 import { zActionStep } from "./actions/steps.ts";
 import { blockRemoveFiles } from "./blockRemoveFiles.ts";
 import { blockRenovate } from "./blockRenovate.ts";
+import { blockRepositoryActionsPolicy } from "./blockRepositoryActionsPolicy.ts";
 import { blockRepositoryBranchRuleset } from "./blockRepositoryBranchRuleset.ts";
 import {
 	getMatrixJobCheckNames,
@@ -60,7 +61,7 @@ export const blockGitHubActionsCI = base.createBlock({
 								"actions/setup-node",
 								"v7",
 								options.workflowsVersions,
-								"949feb2413d6458794dcd2491c4babbbce0c15c1",
+								"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
 							),
 							with: {
 								cache: "pnpm",
@@ -94,6 +95,17 @@ export const blockGitHubActionsCI = base.createBlock({
 					: [];
 			}),
 		);
+
+		const prReviewLabelsOn = {
+			pull_request_target: {
+				types: ["review_requested"],
+			},
+			workflow_run: {
+				types: ["completed"],
+				workflows: ["PR Review Submitted"],
+			},
+		};
+
 		const prReviewLabelsUses = resolveUses(
 			"JoshuaKGoldberg/pr-review-labels-action",
 			"v0.1.0",
@@ -103,6 +115,10 @@ export const blockGitHubActionsCI = base.createBlock({
 
 		return {
 			extensions: [
+				blockRepositoryActionsPolicy({
+					events: Object.keys(prReviewLabelsOn),
+					workflows: ["pr-review-labels.yaml"],
+				}),
 				blockRepositoryBranchRuleset({
 					requiredStatusChecks: ciJobs && [
 						...ciJobs.map((job) => job.name),
@@ -148,7 +164,7 @@ export const blockGitHubActionsCI = base.createBlock({
 													"actions/setup-node",
 													"v7",
 													options.workflowsVersions,
-													"949feb2413d6458794dcd2491c4babbbce0c15c1",
+													"8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
 												),
 												with: {
 													cache: "pnpm",
@@ -181,15 +197,7 @@ export const blockGitHubActionsCI = base.createBlock({
 						"pr-review-labels.yaml": withPreviously(
 							createSoloWorkflowFile({
 								name: "PR Review Labels",
-								on: {
-									pull_request_target: {
-										types: ["review_requested"],
-									},
-									workflow_run: {
-										types: ["completed"],
-										workflows: ["PR Review Submitted"],
-									},
-								},
+								on: prReviewLabelsOn,
 								permissions: {
 									actions: "read",
 									"pull-requests": "write",

@@ -131,10 +131,10 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "8.75.0",
+			            "@typescript-eslint/utils": "8.77.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.75.0",
+			            "@typescript-eslint/rule-tester": "8.77.0",
 			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
@@ -326,10 +326,10 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "8.75.0",
+			            "@typescript-eslint/utils": "8.77.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.75.0",
+			            "@typescript-eslint/rule-tester": "8.77.0",
 			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
@@ -522,10 +522,10 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "8.75.0",
+			            "@typescript-eslint/utils": "8.77.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.75.0",
+			            "@typescript-eslint/rule-tester": "8.77.0",
 			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {
@@ -834,10 +834,10 @@ describe(blockESLintPlugin, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "@typescript-eslint/utils": "8.75.0",
+			            "@typescript-eslint/utils": "8.77.0",
 			          },
 			          "devDependencies": {
-			            "@typescript-eslint/rule-tester": "8.75.0",
+			            "@typescript-eslint/rule-tester": "8.77.0",
 			            "eslint-doc-generator": "3.7.1",
 			          },
 			          "scripts": {

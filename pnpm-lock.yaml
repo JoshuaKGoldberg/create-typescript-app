@@ -331,8 +331,8 @@ importers:
         specifier: 6.26.1
         version: 6.26.1
       bingo-requests:
-        specifier: 0.8.0
-        version: 0.8.0
+        specifier: 0.8.1
+        version: 0.8.1
       bingo-stratum-testers:
         specifier: 0.9.1
         version: 0.9.1(bingo-fs@0.9.0)(bingo-stratum@0.12.4(bingo-fs@0.9.0)(bingo-systems@0.10.2)(bingo@0.18.2(zod@4.6.7))(zod@4.6.7))(bingo-systems@0.10.2)(bingo@0.18.2(zod@4.6.7))
@@ -2045,10 +2045,6 @@ packages:
 
   bingo-fs@0.9.0:
     resolution: {integrity: sha512-4l32oqua0XqtaodGulvfHTOi/9MxxZQQGYA5tMsnjpAg4PXMQX868g+PpUQAaG/q74P1+YRGXz0r7TB6mtjmNw==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  bingo-requests@0.8.0:
-    resolution: {integrity: sha512-p0Y6WPRUdSrNAYPhdF+hr7FgaP4EbIhllA36uh1azHylzMVsPg9Ae+5FubjfSKbIL8ngJs1BL9irC3cMGigBzQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
   bingo-requests@0.8.1:
@@ -6084,10 +6080,6 @@ snapshots:
   before-after-hook@4.0.0: {}
 
   bingo-fs@0.9.0: {}
-
-  bingo-requests@0.8.0:
-    dependencies:
-      '@octokit/types': 18.0.0
 
   bingo-requests@0.8.1:
     dependencies:

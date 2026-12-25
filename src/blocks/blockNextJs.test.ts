@@ -132,7 +132,7 @@ describe(blockNextJs, () => {
 			      "props": {
 			        "properties": {
 			          "dependencies": {
-			            "next": "16.4.0",
+			            "next": "16.5.3",
 			            "react": "19.3.0",
 			            "react-dom": "19.3.0",
 			          },

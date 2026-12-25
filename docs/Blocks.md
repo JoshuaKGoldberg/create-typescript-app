@@ -16,6 +16,7 @@ This table summarizes each block and which base levels they're included in:
 | Contributor Covenant               | `--add-contributor-covenant`, `--exclude-contributor-covenant`                             | ✔️      | ✅     | 💯         |
 | CSpell                             | `--add-cspell`, `--exclude-cspell`                                                         |         |        | 💯         |
 | Codecov                            | `--add-codecov`, `--exclude-codecov`                                                       |         | ✅     | 💯         |
+| Console Fail Test                  | `--add-console-fail-test`, `--exclude-console-fail-test`                                   |         | ✅     | 💯         |
 | Development Docs                   | `--add-development-docs`, `--exclude-development-docs`                                     | ✔️      | ✅     | 💯         |
 | ESLint                             | `--add-eslint`, `--exclude-eslint`                                                         | ✔️      | ✅     | 💯         |
 | ESLint Comments Plugin             | `--add-eslint-comments-plugin`, `--exclude-eslint-comments-plugin`                         |         |        | 💯         |
@@ -246,6 +247,8 @@ Additionally:
 
 - [`@vitest/eslint-plugin`](https://github.com/vitest-dev/eslint-plugin-vitest) will be added to the ESLint config to lint for Vitest-specific issues
 - [`console-fail-test`](https://github.com/JoshuaKGoldberg/console-fail-test) will also be added to ensure tests don't accidentally log to the console.
+
+On Minimal, pass `--add-console-fail-test` along with `--add-vitest`, as it has no effect without Vitest.
 
 Running tests in watch mode:
 

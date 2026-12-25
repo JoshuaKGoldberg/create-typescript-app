@@ -61,7 +61,7 @@ describe(blockAntiSlop, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: peakoss/anti-slop@v0.3.0
+			      - uses: peakoss/anti-slop@v0.4.0
 			        with:
 			          blocked-terms: SASSAFRAS
 			          exempt-draft-prs: true
@@ -143,7 +143,7 @@ describe(blockAntiSlop, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: peakoss/anti-slop@v0.3.0
+			      - uses: peakoss/anti-slop@v0.4.0
 			        with:
 			          blocked-terms: PINEAPPLE
 			          exempt-draft-prs: true
@@ -225,7 +225,7 @@ describe(blockAntiSlop, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: peakoss/anti-slop@v0.3.0
+			      - uses: peakoss/anti-slop@v0.4.0
 			        with:
 			          blocked-terms: |-
 			            ALPHA
@@ -301,7 +301,7 @@ describe(blockAntiSlop, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: peakoss/anti-slop@v0.3.0
+			      - uses: peakoss/anti-slop@v0.4.0
 			        with:
 			          exempt-draft-prs: true
 			          failure-add-pr-labels: suspected ai slop
@@ -382,7 +382,7 @@ describe(blockAntiSlop, () => {
 			      pull-requests: write
 			    runs-on: ubuntu-latest
 			    steps:
-			      - uses: peakoss/anti-slop@v0.3.0
+			      - uses: peakoss/anti-slop@v0.4.0
 			        with:
 			          blocked-terms: SASSAFRAS
 			          exempt-draft-prs: true

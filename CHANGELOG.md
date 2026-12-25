@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.94.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.93.0...2.94.0) (2026-12-25)
+
+### Features
+
+- make console-fail-test an optional block ([#2797](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2797)) ([5cc2def](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/5cc2def4a8cb61367a4eea4444192ae27ddffc38)), closes [#2306](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2306), references [#2308](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2308)
+
+## [2.93.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.92.0...2.93.0) (2026-12-24)
+
+### Features
+
+- create an Actions policy that allows pull_request_target workflows ([#2905](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2905)) ([2b0fff1](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2b0fff118bafabdb19950f40fead361a0ef37c8c)), closes [#2904](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2904)
+
+## [2.92.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.1...2.92.0) (2026-12-24)
+
+### Features
+
+- replace lint:knip:production with lint:knip:strict ([#2896](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2896)) ([a6eccda](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/a6eccda61fb04e08c9f0f9d5c610557298e85ba3)), closes [#2714](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2714), references [#551](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/551) [#1253](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/1253) [webpro-nl/knip#2655](https://github.com/webpro-nl/knip/issues/2655) [#2476](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2476) [JoshuaKGoldberg/release-it-action#1156](https://github.com/JoshuaKGoldberg/release-it-action/issues/1156) [JoshuaKGoldberg/eslint-plugin-expect-type#892](https://github.com/JoshuaKGoldberg/eslint-plugin-expect-type/issues/892) [JoshuaKGoldberg/eslint-plugin-erasable-syntax-only#612](https://github.com/JoshuaKGoldberg/eslint-plugin-erasable-syntax-only/issues/612) [JoshuaKGoldberg/formatly#799](https://github.com/JoshuaKGoldberg/formatly/issues/799) [JoshuaKGoldberg/prettier-plugin-curly#1329](https://github.com/JoshuaKGoldberg/prettier-plugin-curly/issues/1329) [JoshuaKGoldberg/all-contributors-inferred#538](https://github.com/JoshuaKGoldberg/all-contributors-inferred/issues/538)
+
+## [2.91.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.0...2.91.1) (2026-12-22)
+
+### Bug Fixes
+
+- **deps:** update dependency cspell-populate-words to v0.4.0 ([#2899](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2899)) ([2046168](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2046168d2baa6e7c1ea29b148c3d943e53171f4d)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+- **deps:** update dependency set-github-repository-labels to ^0.3.0 ([#2900](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2900)) ([b11e6e9](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/b11e6e940d6314a065204f7082fefa63a94a7e6a))
+
 ## [2.91.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.90.2...2.91.0) (2026-12-19)
 
 ### Features

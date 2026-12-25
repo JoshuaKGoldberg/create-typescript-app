@@ -6,6 +6,7 @@ import { WorkflowsVersions } from "../schemas.ts";
 import { resolveUses } from "./actions/resolveUses.ts";
 import { agentScanLabels, blockAgentScan } from "./blockAgentScan.ts";
 import { antiSlopFailureLabel, blockAntiSlop } from "./blockAntiSlop.ts";
+import { blockRepositoryActionsPolicy } from "./blockRepositoryActionsPolicy.ts";
 import { createSoloWorkflowFile } from "./files/createSoloWorkflowFile.ts";
 
 const defaultLabels = [
@@ -31,6 +32,12 @@ export const blockSlopIssueUnlink: BlockWithProps<
 		const createStep = (labels: readonly string[]) =>
 			createUnlinkStep(labels, options.workflowsVersions);
 
+		const on = {
+			pull_request_target: {
+				types: ["closed", "labeled"],
+			},
+		};
+
 		return {
 			// Closures made with GITHUB_TOKEN don't trigger other workflows,
 			// so the actions that close slop also unlink in the same job.
@@ -41,6 +48,10 @@ export const blockSlopIssueUnlink: BlockWithProps<
 				blockAntiSlop({
 					actionSteps: [createStep([antiSlopFailureLabel])],
 				}),
+				blockRepositoryActionsPolicy({
+					events: Object.keys(on),
+					workflows: ["slop-issue-unlink.yaml"],
+				}),
 			],
 			files: {
 				".github": {
@@ -48,11 +59,7 @@ export const blockSlopIssueUnlink: BlockWithProps<
 						"slop-issue-unlink.yaml": createSoloWorkflowFile({
 							if: "${{ !github.event.pull_request.merged }}",
 							name: "Slop Issue Unlink",
-							on: {
-								pull_request_target: {
-									types: ["closed", "labeled"],
-								},
-							},
+							on,
 							permissions: {
 								"pull-requests": "write",
 							},

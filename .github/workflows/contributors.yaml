@@ -9,7 +9,7 @@ jobs:
     steps:
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        uses: JoshuaKGoldberg/all-contributors-auto-action@c578423db9b2c14d3cee9c72f6c2aed31c128030 # v0.7.0
+        uses: JoshuaKGoldberg/all-contributors-auto-action@376e8ec8e505aab59b729de6ee0cef70330b4370 # v0.9.1
 
 name: Contributors
 

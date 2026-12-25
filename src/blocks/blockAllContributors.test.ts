@@ -102,7 +102,7 @@ describe(blockAllContributors, () => {
 			    steps:
 			      - env:
 			          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.7.0
+			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.9.1
 
 			name: Contributors
 
@@ -264,7 +264,7 @@ describe(blockAllContributors, () => {
 			    steps:
 			      - env:
 			          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.7.0
+			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.9.1
 
 			name: Contributors
 
@@ -413,7 +413,7 @@ describe(blockAllContributors, () => {
 			    steps:
 			      - env:
 			          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.7.0
+			        uses: JoshuaKGoldberg/all-contributors-auto-action@v0.9.1
 
 			name: Contributors
 

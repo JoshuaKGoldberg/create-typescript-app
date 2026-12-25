@@ -41,7 +41,7 @@
 		"cspell-populate-words": "0.4.0",
 		"execa": "^10.0.1",
 		"git-url-parse": "^17.0.0",
-		"github-default-labels": "^0.1.1",
+		"github-default-labels": "^0.2.0",
 		"html-to-text": "^10.0.0",
 		"image-size": "^2.0.2",
 		"input-from-file": "^0.10.0",

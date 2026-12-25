@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.94.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.94.1...2.94.2) (2026-12-25)
+
+### Bug Fixes
+
+- **deps:** update dependency next to v16.5.3 ([#2891](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2891)) ([f78fc01](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/f78fc01308f67080af39e2275ee5fc81185fcf87))
+- **deps:** update typescript-eslint monorepo to v8.77.0 ([#2893](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2893)) ([88d7c3d](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/88d7c3dce5766dd7bf9ca80c53ec4dae354a19d4)), references [#8203](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/8203)
+
 ## [2.94.1](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.94.0...2.94.1) (2026-12-25)
 
 ### Bug Fixes

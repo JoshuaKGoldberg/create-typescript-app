@@ -18,6 +18,7 @@ import { blockREADME } from "../blocks/blockREADME.ts";
 import { blockRemoveDependencies } from "../blocks/blockRemoveDependencies.ts";
 import { blockRemoveFiles } from "../blocks/blockRemoveFiles.ts";
 import { blockRemoveWorkflows } from "../blocks/blockRemoveWorkflows.ts";
+import { blockRepositoryActionsPolicy } from "../blocks/blockRepositoryActionsPolicy.ts";
 import { blockRepositoryBranchRuleset } from "../blocks/blockRepositoryBranchRuleset.ts";
 import { blockRepositoryLabels } from "../blocks/blockRepositoryLabels.ts";
 import { blockRepositorySecrets } from "../blocks/blockRepositorySecrets.ts";
@@ -54,6 +55,7 @@ export const presetMinimal = base.createPreset({
 		blockRemoveDependencies,
 		blockRemoveFiles,
 		blockRemoveWorkflows,
+		blockRepositoryActionsPolicy,
 		blockRepositoryBranchRuleset,
 		blockRepositoryLabels,
 		blockRepositorySecrets,

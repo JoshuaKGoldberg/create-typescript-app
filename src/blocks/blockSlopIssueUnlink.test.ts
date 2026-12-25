@@ -52,6 +52,17 @@ describe(blockSlopIssueUnlink, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "slop-issue-unlink.yaml",
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -128,6 +139,17 @@ describe(blockSlopIssueUnlink, () => {
 			        ],
 			      },
 			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "slop-issue-unlink.yaml",
+			        ],
+			      },
+			    },
 			  ],
 			  "files": {
 			    ".github": {
@@ -201,6 +223,17 @@ describe(blockSlopIssueUnlink, () => {
 			              "labels": "suspected ai slop",
 			            },
 			          },
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "slop-issue-unlink.yaml",
 			        ],
 			      },
 			    },

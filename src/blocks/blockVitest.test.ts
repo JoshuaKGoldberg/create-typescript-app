@@ -1,6 +1,8 @@
 import { testBlock, testIntake } from "bingo-stratum-testers";
 import { describe, expect, it, test, vi } from "vitest";
 
+import { blockDevelopmentDocs } from "./blockDevelopmentDocs.ts";
+import { blockPackageJson } from "./blockPackageJson.ts";
 import { blockVitest } from "./blockVitest.ts";
 import { optionsBase } from "./options.fakes.ts";
 
@@ -44,7 +46,9 @@ describe(blockVitest, () => {
 			      "props": {
 			        "sections": {
 			          "Testing": {
-			            "contents": "
+			            "contents": {
+			              "after": undefined,
+			              "before": "
 			[Vitest](https://vitest.dev) is used for tests.
 			You can run it locally on the command-line:
 
@@ -57,12 +61,8 @@ describe(blockVitest, () => {
 			\`\`\`shell
 			pnpm run test --coverage
 			\`\`\`
-
-			Note that [console-fail-test](https://github.com/JoshuaKGoldberg/console-fail-test) is enabled for all test runs.
-			Calls to \`console.log\`, \`console.warn\`, and other console methods will cause a test to fail.
-
-
-					",
+			",
+			            },
 			          },
 			        },
 			      },
@@ -195,7 +195,6 @@ describe(blockVitest, () => {
 			          "devDependencies": {
 			            "@vitest/coverage-v8": "0.0.0-mock",
 			            "@vitest/eslint-plugin": "0.0.0-mock",
-			            "console-fail-test": "0.0.0-mock",
 			            "vitest": "0.0.0-mock",
 			          },
 			          "scripts": {
@@ -251,7 +250,6 @@ describe(blockVitest, () => {
 						reporter: ["html", "lcov"],
 					},
 					exclude: ["node_modules"],
-					setupFiles: ["console-fail-test/setup"],
 				},
 			});
 			",
@@ -282,7 +280,9 @@ describe(blockVitest, () => {
 			      "props": {
 			        "sections": {
 			          "Testing": {
-			            "contents": "
+			            "contents": {
+			              "after": undefined,
+			              "before": "
 			[Vitest](https://vitest.dev) is used for tests.
 			You can run it locally on the command-line:
 
@@ -295,12 +295,8 @@ describe(blockVitest, () => {
 			\`\`\`shell
 			pnpm run test --coverage
 			\`\`\`
-
-			Note that [console-fail-test](https://github.com/JoshuaKGoldberg/console-fail-test) is enabled for all test runs.
-			Calls to \`console.log\`, \`console.warn\`, and other console methods will cause a test to fail.
-
-
-					",
+			",
+			            },
 			          },
 			        },
 			      },
@@ -434,11 +430,13 @@ describe(blockVitest, () => {
 			    {
 			      "block": "[Block Package JSON]",
 			      "props": {
+			        "dependencyRemovals": [
+			          "console-fail-test",
+			        ],
 			        "properties": {
 			          "devDependencies": {
 			            "@vitest/coverage-v8": "0.0.0-mock",
 			            "@vitest/eslint-plugin": "0.0.0-mock",
-			            "console-fail-test": "0.0.0-mock",
 			            "vitest": "0.0.0-mock",
 			          },
 			          "scripts": {
@@ -524,7 +522,6 @@ describe(blockVitest, () => {
 						reporter: ["html", "lcov"],
 					},
 					exclude: ["node_modules"],
-					setupFiles: ["console-fail-test/setup"],
 				},
 			});
 			",
@@ -589,7 +586,9 @@ describe(blockVitest, () => {
 			      "props": {
 			        "sections": {
 			          "Testing": {
-			            "contents": "
+			            "contents": {
+			              "after": undefined,
+			              "before": "
 			[Vitest](https://vitest.dev) is used for tests.
 			You can run it locally on the command-line:
 
@@ -602,12 +601,8 @@ describe(blockVitest, () => {
 			\`\`\`shell
 			pnpm run test --coverage
 			\`\`\`
-
-			Note that [console-fail-test](https://github.com/JoshuaKGoldberg/console-fail-test) is enabled for all test runs.
-			Calls to \`console.log\`, \`console.warn\`, and other console methods will cause a test to fail.
-
-
-					",
+			",
+			            },
 			          },
 			        },
 			      },
@@ -740,7 +735,6 @@ describe(blockVitest, () => {
 			          "devDependencies": {
 			            "@vitest/coverage-v8": "0.0.0-mock",
 			            "@vitest/eslint-plugin": "0.0.0-mock",
-			            "console-fail-test": "0.0.0-mock",
 			            "vitest": "0.0.0-mock",
 			          },
 			          "scripts": {
@@ -799,7 +793,6 @@ describe(blockVitest, () => {
 					env: { "MY-APP_DIR": "/tmp/my-app", TZ: "UTC" },
 					environment: "happy-dom",
 					exclude: ["lib/", "node_modules"],
-					setupFiles: ["console-fail-test/setup"],
 				},
 			});
 			",
@@ -837,7 +830,9 @@ describe(blockVitest, () => {
 			      "props": {
 			        "sections": {
 			          "Testing": {
-			            "contents": "
+			            "contents": {
+			              "after": undefined,
+			              "before": "
 			[Vitest](https://vitest.dev) is used for tests.
 			You can run it locally on the command-line:
 
@@ -850,12 +845,8 @@ describe(blockVitest, () => {
 			\`\`\`shell
 			pnpm run test --coverage
 			\`\`\`
-
-			Note that [console-fail-test](https://github.com/JoshuaKGoldberg/console-fail-test) is enabled for all test runs.
-			Calls to \`console.log\`, \`console.warn\`, and other console methods will cause a test to fail.
-
-
-					",
+			",
+			            },
 			          },
 			        },
 			      },
@@ -988,7 +979,6 @@ describe(blockVitest, () => {
 			          "devDependencies": {
 			            "@vitest/coverage-v8": "0.0.0-mock",
 			            "@vitest/eslint-plugin": "0.0.0-mock",
-			            "console-fail-test": "0.0.0-mock",
 			            "vitest": "0.0.0-mock",
 			          },
 			          "scripts": {
@@ -1045,7 +1035,6 @@ describe(blockVitest, () => {
 						reporter: ["html", "lcov"],
 					},
 					exclude: ["lib/", "node_modules"],
-					setupFiles: ["console-fail-test/setup"],
 				},
 			});
 			",
@@ -1079,6 +1068,49 @@ describe(blockVitest, () => {
 		});
 
 		expect(creation.files?.["vitest.config.ts"]).not.toContain("env:");
+	});
+
+	test("with env and setup documentation and files", () => {
+		const creation = testBlock(blockVitest, {
+			options: optionsBase,
+			props: {
+				env: { TZ: "UTC" },
+				setup: {
+					devDependencies: { "test-setup": "1.0.0" },
+					documentation: ["First setup note.", "Second setup note."],
+					files: ["./setup.ts"],
+				},
+			},
+		});
+
+		const developmentDocs = creation.extensions?.find(
+			(extension) => extension.block === blockDevelopmentDocs,
+		);
+		expect(developmentDocs?.props).toMatchObject({
+			sections: {
+				Testing: {
+					contents: {
+						after: ["\nFirst setup note.\n", "\nSecond setup note.\n"],
+					},
+				},
+			},
+		});
+		expect(creation.extensions).toContainEqual(
+			expect.objectContaining({
+				block: blockPackageJson,
+				props: expect.objectContaining({
+					properties: expect.objectContaining({
+						devDependencies: expect.objectContaining({ "test-setup": "1.0.0" }),
+					}),
+				}),
+			}),
+		);
+		expect(creation.files?.["vitest.config.ts"]).toContain(
+			`env: { TZ: "UTC" },`,
+		);
+		expect(creation.files?.["vitest.config.ts"]).toContain(
+			`setupFiles: ["./setup.ts"]`,
+		);
 	});
 
 	test("with excludeRemovals", () => {
@@ -1133,6 +1165,32 @@ describe(blockVitest, () => {
 	});
 
 	describe("intake", () => {
+		it("keeps a single custom setup file", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						'defineConfig({ test: { setupFiles: "./setup.ts" } })',
+					],
+				},
+				options: optionsBase,
+			});
+			expect(actual).toMatchObject({ setup: { files: ["./setup.ts"] } });
+		});
+
+		it("keeps a custom setup file next to console-fail-test/setup, without it", () => {
+			const actual = testIntake(blockVitest, {
+				files: {
+					"vitest.config.ts": [
+						'defineConfig({ test: { setupFiles: ["./src/test/setup.ts", "console-fail-test/setup"] } })',
+					],
+				},
+				options: optionsBase,
+			});
+			expect(actual).toMatchObject({
+				setup: { files: ["./src/test/setup.ts"] },
+			});
+		});
+
 		it("returns nothing when vitest.config.ts does not pass a test to defineConfig", () => {
 			const actual = testIntake(blockVitest, {
 				files: {

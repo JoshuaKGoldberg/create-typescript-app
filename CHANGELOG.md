@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.94.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.93.0...2.94.0) (2026-12-25)
+
+### Features
+
+- make console-fail-test an optional block ([#2797](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2797)) ([5cc2def](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/5cc2def4a8cb61367a4eea4444192ae27ddffc38)), closes [#2306](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2306), references [#2308](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2308)
+
+## [2.93.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.92.0...2.93.0) (2026-12-24)
+
+### Features
+
+- create an Actions policy that allows pull_request_target workflows ([#2905](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2905)) ([2b0fff1](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/2b0fff118bafabdb19950f40fead361a0ef37c8c)), closes [#2904](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2904)
+
 ## [2.92.0](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.91.1...2.92.0) (2026-12-24)
 
 ### Features

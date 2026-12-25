@@ -16,6 +16,7 @@ This table summarizes each block and which base levels they're included in:
 | Contributor Covenant               | `--add-contributor-covenant`, `--exclude-contributor-covenant`                             | ✔️      | ✅     | 💯         |
 | CSpell                             | `--add-cspell`, `--exclude-cspell`                                                         |         |        | 💯         |
 | Codecov                            | `--add-codecov`, `--exclude-codecov`                                                       |         | ✅     | 💯         |
+| Console Fail Test                  | `--add-console-fail-test`, `--exclude-console-fail-test`                                   |         | ✅     | 💯         |
 | Development Docs                   | `--add-development-docs`, `--exclude-development-docs`                                     | ✔️      | ✅     | 💯         |
 | ESLint                             | `--add-eslint`, `--exclude-eslint`                                                         | ✔️      | ✅     | 💯         |
 | ESLint Comments Plugin             | `--add-eslint-comments-plugin`, `--exclude-eslint-comments-plugin`                         |         |        | 💯         |
@@ -174,6 +175,10 @@ In code, assorted repository documentation files for GitHub are created:
 
 On the GitHub repository, metadata will be populated:
 
+- [Actions policy](https://docs.github.com/en/actions/concepts/about-actions-policies) allowing the generated workflows that use `pull_request_target`, which GitHub [blocks by default in public repositories](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
+  - It's named _"Allow pull_request_target workflows"_ and is overwritten when you run `create-typescript-app` with a GitHub token that has admin access to the repository.
+    The _CTA_ workflow doesn't update it.
+    If you add your own `pull_request_target` workflows, allow them in a separate policy.
 - [Issue labels](https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels) for issue areas, statuses, and types.
 - [Repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features) such as [branch rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) and [squash merging PRs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges)
 
@@ -242,6 +247,8 @@ Additionally:
 
 - [`@vitest/eslint-plugin`](https://github.com/vitest-dev/eslint-plugin-vitest) will be added to the ESLint config to lint for Vitest-specific issues
 - [`console-fail-test`](https://github.com/JoshuaKGoldberg/console-fail-test) will also be added to ensure tests don't accidentally log to the console.
+
+On Minimal, pass `--add-console-fail-test` along with `--add-vitest`, as it has no effect without Vitest.
 
 Running tests in watch mode:
 

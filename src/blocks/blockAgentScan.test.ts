@@ -23,6 +23,18 @@ describe(blockAgentScan, () => {
 			      },
 			    },
 			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "issues",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "agentscan.yaml",
+			        ],
+			      },
+			    },
+			    {
 			      "block": "[Block Slop Issue Unlink]",
 			      "props": {
 			        "labels": [
@@ -90,6 +102,18 @@ describe(blockAgentScan, () => {
 			        "words": [
 			          "agentscan",
 			          "MatteoGabriele",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "issues",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "agentscan.yaml",
 			        ],
 			      },
 			    },
@@ -168,6 +192,18 @@ describe(blockAgentScan, () => {
 			        "words": [
 			          "agentscan",
 			          "MatteoGabriele",
+			        ],
+			      },
+			    },
+			    {
+			      "block": "[Block Repository Actions Policy]",
+			      "props": {
+			        "events": [
+			          "issues",
+			          "pull_request_target",
+			        ],
+			        "workflows": [
+			          "agentscan.yaml",
 			        ],
 			      },
 			    },

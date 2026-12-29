@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.94.3](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.94.2...2.94.3) (2026-12-29)
+
+### Bug Fixes
+
+- **deps:** update dependency set-github-repository-labels to ^0.4.0 ([#2914](https://github.com/JoshuaKGoldberg/create-typescript-app/issues/2914)) ([e71e188](https://github.com/JoshuaKGoldberg/create-typescript-app/commit/e71e1888c20a7076e2b024f12822eed862bd3f4a))
+
 ## [2.94.2](https://github.com/JoshuaKGoldberg/create-typescript-app/compare/2.94.1...2.94.2) (2026-12-25)
 
 ### Bug Fixes

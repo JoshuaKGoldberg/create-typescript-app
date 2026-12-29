@@ -273,8 +273,8 @@ importers:
         specifier: ^7.8.5
         version: 7.8.6
       set-github-repository-labels:
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.4.0
+        version: 0.4.0
       sort-keys:
         specifier: ^6.0.1
         version: 6.0.1
@@ -3710,6 +3710,10 @@ packages:
     resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
     engines: {node: '>=18.7.0'}
 
+  parse-standard-args@0.7.0:
+    resolution: {integrity: sha512-I5UrmrRg3xjvHrQDGlDM8iwV8+azmQYOK4+Bx5Kw8TRLHb1KBR8hTRWdhb2yk3qk3uHTVebQKvulvN+GN8U3qA==}
+    engines: {node: '>=18.7.0'}
+
   parse-statements@1.0.11:
     resolution: {integrity: sha512-HlsyYdMBnbPQ9Jr/VgJ1YF4scnldvJpJxCVx6KgqPL4dxppsWrJHCIIxQXMJrqGnsRkNPATbeMJ8Yxu7JMsYcA==}
 
@@ -4059,9 +4063,9 @@ packages:
   set-blocking@2.0.0:
     resolution: {integrity: sha512-KiKBS8AnWGEyLzofFfmvKwpdPzqiy16LvQfK3yv/fVH7Bj13/wl3JSR1J+rfgRE9q7xUJK4qvgS8raSOeLUehw==}
 
-  set-github-repository-labels@0.3.0:
-    resolution: {integrity: sha512-hyUKt6MoGSeKPqQ7aD9N9eJTOydPflm3OlHqd2Kb/I72WBIqpxpPqSrE0o33B0zyLwZk1nJfHN5n7UmVrnsNgA==}
-    engines: {node: '>=20.0.0'}
+  set-github-repository-labels@0.4.0:
+    resolution: {integrity: sha512-szUynyR6S2VnTtDaxiuzjcEtjvyldn+eESZyV05cM6feg26J8OtnfjWBH58eWnQkp8f71WDpQja5V90mJN3zBw==}
+    engines: {node: '>=22.22.2'}
     hasBin: true
 
   sh-syntax@0.7.0:
@@ -4212,8 +4216,9 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  throttled-queue@2.1.4:
-    resolution: {integrity: sha512-YGdk8sdmr4ge3g+doFj/7RLF5kLM+Mi7DEciu9PHxnMJZMeVuZeTj31g4VE7ekUffx/IdbvrtOCiz62afg0mkg==}
+  throttled-queue@4.0.3:
+    resolution: {integrity: sha512-3MZwCAsctT8/ZYv6g6JlfGJYqs2vURdgbJ2oLLNUAY4kIRpm0vOfddRsy3TphONABObLEHC4jetEpxGUJbWbQQ==}
+    engines: {node: '>=18'}
 
   through@2.3.8:
     resolution: {integrity: sha512-w89qg7PI8wAdvX60bMDP+bFoD5Dvhm9oLheFp5O4a2QF0cSBGsBX4qZmadPMvVqlLJBBci+WqGGOAPvcDeNSVg==}
@@ -8040,6 +8045,10 @@ snapshots:
     dependencies:
       '@standard-schema/spec': 1.1.0
 
+  parse-standard-args@0.7.0:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+
   parse-statements@1.0.11: {}
 
   parse-url@11.2.1:
@@ -8387,11 +8396,11 @@ snapshots:
 
   set-blocking@2.0.0: {}
 
-  set-github-repository-labels@0.3.0:
+  set-github-repository-labels@0.4.0:
     dependencies:
       octokit-from-auth: 0.3.4
-      parse-standard-args: 0.6.0
-      throttled-queue: 2.1.4
+      parse-standard-args: 0.7.0
+      throttled-queue: 4.0.3
       zod: 4.6.7
 
   sh-syntax@0.7.0: {}
@@ -8526,7 +8535,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  throttled-queue@2.1.4: {}
+  throttled-queue@4.0.3: {}
 
   through@2.3.8: {}
 
